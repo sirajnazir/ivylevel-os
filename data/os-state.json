@@ -1,0 +1,1203 @@
+{
+  "schemaVersion": 1,
+  "illustrative_scenario": {
+    "capacity": 3,
+    "overview": {
+      "northStar": {
+        "original": 25,
+        "achieved": 17,
+        "countingRule": "Count an original agreed milestone once a human reviews its completion receipt. Newly proposed milestones stay outside the original denominator.",
+        "milestones": [
+          {
+            "label": "Plan agreed",
+            "completed": 5,
+            "total": 5
+          },
+          {
+            "label": "Evidence collected",
+            "completed": 6,
+            "total": 9
+          },
+          {
+            "label": "Progress reviewed",
+            "completed": 4,
+            "total": 6
+          },
+          {
+            "label": "Outcome recorded",
+            "completed": 2,
+            "total": 5
+          }
+        ]
+      },
+      "metrics": {
+        "business": {
+          "summary": "Capabilities link the goal to delivery.",
+          "detail": "Goals are active in the Now horizon. Count each roadmap capability once across all horizons.",
+          "destination": [
+            "strategy",
+            "roadmap",
+            "roadmap-customer-progress"
+          ],
+          "action": "Open company roadmap"
+        },
+        "product": {
+          "summary": "Roadmap increments span Build, Run, and outcomes.",
+          "detail": "The increment count includes scoped work across roadmap horizons. Evidence and horizon are tracked on the roadmap.",
+          "destination": [
+            "strategy",
+            "roadmap",
+            "roadmap-customer-progress"
+          ],
+          "action": "See roadmap increments"
+        },
+        "delivery": {
+          "value": 6,
+          "summary": "Build and Run share a delivery view.",
+          "detail": "Delivery items track work through the build pipeline and operating case path.",
+          "destination": [
+            "execution",
+            "build",
+            "delivery-pipeline"
+          ],
+          "action": "Open delivery pipeline"
+        }
+      },
+      "receipt": {
+        "id": "SIM-REC-01",
+        "summary": "Coach brief preparation needs a reviewed draft.",
+        "detail": "The submitted outline supports progress. The completed draft and review receipt are required before the agreed milestone can close.",
+        "unresolved": 1
+      },
+      "lifecycle": {
+        "subject": "Customer milestone evidence",
+        "steps": [
+          {
+            "title": "Strategy",
+            "detail": "Inspect the goal and roadmap",
+            "destination": [
+              "strategy",
+              "roadmap",
+              "roadmap-customer-progress"
+            ]
+          },
+          {
+            "title": "Build",
+            "detail": "Trace spec to release",
+            "destination": [
+              "execution",
+              "build",
+              "delivery-pipeline"
+            ]
+          },
+          {
+            "title": "Run",
+            "detail": "Review AI work and evidence",
+            "destination": [
+              "execution",
+              "run",
+              "inspect-ai-work"
+            ]
+          },
+          {
+            "title": "Judgment",
+            "detail": "Review decision packets",
+            "destination": [
+              "decisions",
+              "judgment",
+              "decision-ready"
+            ]
+          }
+        ]
+      }
+    },
+    "strategy": {
+      "roadmap": [
+        {
+          "id": "roadmap-customer-progress",
+          "horizon": "Now",
+          "goal": "Customer milestone progress",
+          "capability": "Evidence-backed milestone tracking",
+          "increment": "Make proof of progress visible",
+          "stage": "Run · evidence review",
+          "detail": "Count an original agreed milestone once after a human reviews its completion receipt. Use the next roadmap review to decide which evidence gap to pilot first.",
+          "supports": [
+            "Customer milestone progress",
+            "Trustworthy delivery"
+          ],
+          "link": {
+            "label": "Follow the case path",
+            "route": [
+              "execution",
+              "run",
+              "case-path"
+            ]
+          }
+        },
+        {
+          "id": "roadmap-delivery-evals",
+          "horizon": "Next",
+          "goal": "Trustworthy delivery",
+          "capability": "Contract-driven reviews",
+          "increment": "Gate the executive workspace",
+          "stage": "Build · eval gate",
+          "detail": "Exercise the executive workflow from sample inputs through the pass, hold, and block outcomes. Independent verification owns the handoff after merge.",
+          "supports": [
+            "Trustworthy delivery",
+            "Sustainable operating capacity"
+          ],
+          "link": {
+            "label": "Follow the delivery pipeline",
+            "route": [
+              "execution",
+              "build",
+              "delivery-pipeline"
+            ]
+          }
+        },
+        {
+          "id": "roadmap-receipts",
+          "horizon": "Later",
+          "goal": "Sustainable operating capacity",
+          "capability": "Reusable evidence receipts",
+          "increment": "Standardize handoff receipts",
+          "stage": "Outcome · review friction",
+          "detail": "Measure whether a consistent handoff makes unresolved work easier to identify before the next review.",
+          "supports": [
+            "Sustainable operating capacity",
+            "Customer milestone progress"
+          ]
+        },
+        {
+          "id": "roadmap-review-signals",
+          "horizon": "Undated",
+          "goal": "Trustworthy delivery",
+          "capability": "Contract-driven reviews",
+          "increment": "Explore review outcome signals",
+          "stage": "Outcome · discovery",
+          "detail": "Review what decisions changed after verification before scheduling further instrumentation.",
+          "supports": [
+            "Trustworthy delivery"
+          ]
+        },
+        {
+          "id": "roadmap-evidence-review",
+          "horizon": "Next",
+          "goal": "Customer milestone progress",
+          "capability": "Evidence-backed milestone tracking",
+          "increment": "Review missing milestone evidence",
+          "stage": "Run · evidence review",
+          "detail": "Route missing evidence to the decision owner before marking a milestone complete.",
+          "supports": [
+            "Customer milestone progress",
+            "Trustworthy delivery"
+          ],
+          "link": {
+            "label": "Inspect case evidence",
+            "route": [
+              "execution",
+              "run",
+              "inspect-ai-work"
+            ]
+          }
+        },
+        {
+          "id": "roadmap-gate-handoff",
+          "horizon": "Later",
+          "goal": "Trustworthy delivery",
+          "capability": "Contract-driven reviews",
+          "increment": "Clarify release evidence handoff",
+          "stage": "Build · independent review",
+          "detail": "Carry the evaluation receipt into independent verification and release review.",
+          "supports": [
+            "Trustworthy delivery",
+            "Sustainable operating capacity"
+          ],
+          "link": {
+            "label": "Follow the delivery pipeline",
+            "route": [
+              "execution",
+              "build",
+              "delivery-pipeline"
+            ]
+          }
+        }
+      ],
+      "experiments": [
+        {
+          "id": "SIM-EXP-01",
+          "title": "Prompt for milestone evidence",
+          "status": "Candidate",
+          "evidence": "A dry run captured milestone evidence in 4 of 5 synthetic cases. A one-slot pilot would test how reviewers handle the remaining gap."
+        },
+        {
+          "id": "SIM-EXP-02",
+          "title": "Generate a milestone completion message",
+          "status": "Stopped",
+          "evidence": "The completion message inferred an outcome from an incomplete receipt. The team stopped this path and kept completion under human approval."
+        }
+      ],
+      "promotion": {
+        "experimentId": "SIM-EXP-01",
+        "decisionId": "SIM-DEC-01",
+        "incrementId": "SIM-WORK-01",
+        "displacedId": "SIM-POLISH-01",
+        "title": "Pilot milestone evidence prompts",
+        "recommendation": "Promote the evidence prompt into a one-slot pilot.",
+        "evidence": "A dry run captured milestone evidence in 4 of 5 synthetic cases.",
+        "guardrail": "Keep milestone approval and coach-facing completion under human judgment.",
+        "alternative": "Keep the current workflow and spend the slot on dashboard polish.",
+        "displacedTitle": "Polish the executive dashboard",
+        "nextExecutor": "Plane 1 Builder",
+        "owner": "Founder",
+        "roadmapItem": {
+          "id": "roadmap-evidence-pilot",
+          "horizon": "Now",
+          "goal": "Customer milestone progress",
+          "capability": "Evidence-backed milestone tracking",
+          "increment": "Pilot milestone evidence prompts",
+          "stage": "Build · scenario increment",
+          "detail": "SIM-WORK-01 was promoted from SIM-EXP-01. The pilot takes the slot allocated to SIM-POLISH-01.",
+          "supports": [
+            "Customer milestone progress",
+            "Trustworthy delivery"
+          ],
+          "link": {
+            "label": "See linked increment",
+            "route": [
+              "strategy",
+              "priorities",
+              "scenario-work"
+            ]
+          }
+        }
+      },
+      "gates": [
+        {
+          "title": "Synthetic inputs",
+          "rule": "Use sanitized fixtures and synthetic identifiers."
+        },
+        {
+          "title": "Human approval",
+          "rule": "Keep consequential outcomes within the founder’s delegated authority."
+        },
+        {
+          "title": "Named displacement",
+          "rule": "Name what gives up its slot when capacity is full."
+        }
+      ],
+      "priorities": [
+        {
+          "id": "SIM-PRI-01",
+          "title": "Review the missing completion receipt",
+          "inputs": {
+            "impact": 5,
+            "confidence": 1,
+            "effort": 1
+          },
+          "reason": "The unresolved receipt directly affects which milestones can be counted."
+        },
+        {
+          "id": "SIM-PRI-02",
+          "title": "Exercise the blocking evals",
+          "inputs": {
+            "impact": 5,
+            "confidence": 0.9,
+            "effort": 1
+          },
+          "reason": "The contract checks gate the independent verification handoff."
+        },
+        {
+          "id": "SIM-PRI-03",
+          "title": "Capture the evidence-counting rule",
+          "inputs": {
+            "impact": 4,
+            "confidence": 0.95,
+            "effort": 1
+          },
+          "reason": "A shared counting rule reduces inconsistent milestone decisions."
+        },
+        {
+          "id": "SIM-POLISH-01",
+          "title": "Polish the executive dashboard",
+          "inputs": {
+            "impact": 4,
+            "confidence": 0.85,
+            "effort": 1
+          },
+          "reason": "Refine supporting labels and visual hierarchy in one planned delivery slot."
+        },
+        {
+          "id": "SIM-PRI-05",
+          "title": "Standardize handoff receipts",
+          "inputs": {
+            "impact": 5,
+            "confidence": 0.9,
+            "effort": 2
+          },
+          "reason": "A shared receipt format makes evidence easier to trace across workspaces."
+        },
+        {
+          "id": "SIM-PRI-06",
+          "title": "Compare review outcomes",
+          "inputs": {
+            "impact": 3,
+            "confidence": 0.9,
+            "effort": 2
+          },
+          "reason": "A small review will reveal which issues repeatedly send work back."
+        },
+        {
+          "id": "SIM-PRI-07",
+          "title": "Evaluate a new reporting view",
+          "inputs": {
+            "impact": 2,
+            "confidence": 0.8,
+            "effort": 2
+          },
+          "reason": "Observe whether existing disclosures cover executive reporting needs first."
+        }
+      ],
+      "capacity": {
+        "available": 3,
+        "committed": 3,
+        "minimum": 1,
+        "maximum": 7
+      }
+    },
+    "execution": {
+      "caseId": "STU-104",
+      "title": "Milestone evidence review",
+      "summary": "Follow one case from intake to outcome. The notice and coach brief share evidence, then follow separate authority rules.",
+      "stages": [
+        {
+          "id": "SIM-RUN-01",
+          "title": "Intake logged",
+          "status": "Complete",
+          "detail": "The case received a milestone update under the existing service agreement."
+        },
+        {
+          "id": "SIM-RUN-02",
+          "title": "Milestone matched",
+          "status": "Complete",
+          "detail": "Match the update to an original agreed milestone before counting it."
+        },
+        {
+          "id": "SIM-RUN-03",
+          "title": "Evidence assembled",
+          "status": "Complete",
+          "detail": "The evidence packet contains the milestone checklist and the submitted outline."
+        },
+        {
+          "id": "SIM-RUN-04",
+          "title": "Source coverage checked",
+          "status": "Complete",
+          "detail": "Two source records support the outline. The completed draft and its review receipt are still missing."
+        },
+        {
+          "id": "SIM-RUN-05",
+          "title": "Authority assessed",
+          "status": "Decision point",
+          "detail": "The internal notice fits accepted scope. A coach recommendation requires reserved human judgment."
+        },
+        {
+          "id": "SIM-RUN-06",
+          "title": "Automatic internal notice",
+          "status": "PASS",
+          "detail": "The notice contract automatically records the approved evidence receipt in the simulated internal case ledger."
+        },
+        {
+          "id": "SIM-RUN-07",
+          "title": "Coach brief held",
+          "status": "HOLD",
+          "detail": "The draft brief stays in the decision queue until a human coach qualifies the unsupported completion claim."
+        },
+        {
+          "id": "SIM-RUN-08",
+          "title": "Completion assessed",
+          "status": "BLOCK",
+          "detail": "The original milestone requires the reviewed draft and its receipt. Keep the milestone open."
+        },
+        {
+          "id": "SIM-RUN-09",
+          "title": "Outcome logged",
+          "status": "Open",
+          "detail": "The outcome remains open. Carry the missing evidence into the next review."
+        }
+      ],
+      "contracts": [
+        {
+          "id": "SIM-EVAL-01",
+          "name": "Notification",
+          "status": "PASS",
+          "summary": "Internal receipt notice",
+          "rule": "An approved template may acknowledge an evidence receipt inside accepted scope.",
+          "evidence": "The case identifier and evidence receipt match the notice template.",
+          "disposition": "Record the notice in the case ledger under existing authority."
+        },
+        {
+          "id": "SIM-EVAL-02",
+          "name": "Preparation",
+          "status": "HOLD",
+          "summary": "Coach brief awaits review",
+          "rule": "A coach-facing recommendation requires grounded claims and a human decision.",
+          "evidence": "The outline is present. The reviewed draft and completion receipt are absent.",
+          "disposition": "Keep the brief in the judgment queue with the qualified correction."
+        },
+        {
+          "id": "SIM-EVAL-03",
+          "name": "Completion",
+          "status": "BLOCK",
+          "summary": "Completion evidence missing",
+          "rule": "Completion requires the reviewed artifact and an evidence receipt on the original milestone.",
+          "evidence": "Neither required completion artifact is attached.",
+          "disposition": "Keep the milestone open and request the two missing records."
+        }
+      ],
+      "aiWork": {
+        "id": "SIM-EVAL-02",
+        "status": "HOLD",
+        "caseId": "STU-104",
+        "coachId": "COA-014",
+        "grounded": 18,
+        "useful": 16,
+        "total": 20,
+        "unsupportedClaim": "The final draft has been completed and reviewed.",
+        "correction": "The outline is available. Ask for the completed draft and a review receipt before marking the agreed milestone complete.",
+        "sourceCoverage": [
+          {
+            "label": "Milestone checklist",
+            "status": "Available",
+            "finding": "Defines the required draft and review receipt."
+          },
+          {
+            "label": "Submitted outline",
+            "status": "Available",
+            "finding": "Supports progress on the outline."
+          },
+          {
+            "label": "Completed draft",
+            "status": "Missing",
+            "finding": "The draft completion claim has no attached evidence."
+          },
+          {
+            "label": "Review receipt",
+            "status": "Missing",
+            "finding": "The review claim has no attached evidence."
+          }
+        ],
+        "evalDetail": "18 of 20 claims were source-grounded and 16 of 20 items were useful to the decision owner. The completion claim and the implied review require correction."
+      },
+      "pipeline": [
+        {
+          "id": "SIM-BUILD-01",
+          "title": "Requirement",
+          "status": "Defined",
+          "detail": "Translate the executive workflow into a measurable requirement and define the six blocking checks."
+        },
+        {
+          "id": "SIM-BUILD-02",
+          "title": "Spec PR",
+          "status": "Approved",
+          "detail": "Review the OpenSpec proposal, implementation tasks, and evaluation contract."
+        },
+        {
+          "id": "SIM-BUILD-03",
+          "title": "Multi-Agent Build PR",
+          "status": "In progress",
+          "detail": "Implement the approved UI and data contract on a feature branch."
+        },
+        {
+          "id": "SIM-BUILD-04",
+          "title": "CI Eval Gate",
+          "status": "Queued",
+          "detail": "Run the production build and all six blocking browser checks."
+        },
+        {
+          "id": "SIM-BUILD-05",
+          "title": "Independent Verify",
+          "status": "Queued",
+          "detail": "The independent verifier reviews the staging workflow and records evidence."
+        },
+        {
+          "id": "SIM-BUILD-06",
+          "title": "Release Review",
+          "status": "Queued",
+          "detail": "The founder reviews verification evidence and makes the release decision."
+        },
+        {
+          "id": "SIM-BUILD-07",
+          "title": "Deploy",
+          "status": "Queued",
+          "detail": "Publish the approved artifact after release review."
+        }
+      ],
+      "credits": [
+        {
+          "actor": "Gemini",
+          "contribution": "Master specification and evaluation contract",
+          "gate": "Spec PR"
+        },
+        {
+          "actor": "OpenAI Codex",
+          "contribution": "Application, fixtures, and CI checks",
+          "gate": "Multi-Agent Build PR"
+        },
+        {
+          "actor": "CI",
+          "contribution": "Build and browser evaluation evidence",
+          "gate": "CI Eval Gate"
+        },
+        {
+          "actor": "Bidu / Muse",
+          "contribution": "Independent verification",
+          "gate": "Independent Verify"
+        },
+        {
+          "actor": "Founder",
+          "contribution": "Spec and release approvals",
+          "gate": "Release Review"
+        }
+      ],
+      "journey": [
+        {
+          "id": "SIM-JRN-01",
+          "title": "Agree the milestone",
+          "owner": "Coach",
+          "evidence": "Original milestone agreement",
+          "handoff": "The agreed outcome and its counting rule enter the case ledger."
+        },
+        {
+          "id": "SIM-JRN-02",
+          "title": "Capture an update",
+          "owner": "Case operator",
+          "evidence": "Outline and evidence receipt",
+          "handoff": "Route the receipt to the existing internal notice contract."
+        },
+        {
+          "id": "SIM-JRN-03",
+          "title": "Apply judgment",
+          "owner": "Coach",
+          "evidence": "Qualified coach brief",
+          "handoff": "Review the missing evidence and decide the next request."
+        },
+        {
+          "id": "SIM-JRN-04",
+          "title": "Record the outcome",
+          "owner": "Case operator",
+          "evidence": "Reviewed draft and completion receipt",
+          "handoff": "Update the milestone count after both completion conditions clear."
+        }
+      ]
+    },
+    "decisions": {
+      "ready": [
+        {
+          "id": "SIM-JUDGE-01",
+          "title": "Scope of the next receipt check",
+          "recommendation": "Keep internal notices within the approved receipt template.",
+          "owner": "Founder",
+          "evidence": "Receipt evidence supports an internal acknowledgment.",
+          "tradeoff": "Keep the template or expand review scope.",
+          "displacedWork": "An expanded review would use one operator review slot.",
+          "nextExecutor": "Case operator"
+        }
+      ],
+      "needsWork": [
+        {
+          "id": "SIM-JUDGE-02",
+          "title": "Coach brief qualification",
+          "recommendation": "Hold the brief for coach judgment.",
+          "owner": "COA-014",
+          "evidence": "The outline is present. The completed draft and review receipt are missing.",
+          "tradeoff": "Request the evidence now or wait for the next agreed review.",
+          "displacedWork": "A same-day follow-up would use one coach review slot.",
+          "nextExecutor": "Coach",
+          "inspect": true
+        }
+      ],
+      "history": [
+        {
+          "id": "SIM-HIST-01",
+          "title": "Keep the original milestone denominator",
+          "recommendation": "Count progress against the 25 originally agreed milestones.",
+          "owner": "Founder",
+          "evidence": "A stable denominator makes changes in completion comparable.",
+          "tradeoff": "Use the original agreement or amend the scope through a new agreement.",
+          "displacedWork": "None",
+          "nextExecutor": "Case operator"
+        }
+      ],
+      "design": [
+        {
+          "id": "SIM-DES-01",
+          "title": "Use one denominator",
+          "summary": "Keep 17 of 25 original milestones legible next to 68%.",
+          "evidence": "The milestone agreement defines the denominator. Put counting details in disclosure."
+        },
+        {
+          "id": "SIM-DES-02",
+          "title": "Show authority at the fork",
+          "summary": "Give the automatic notice and held coach brief distinct dispositions.",
+          "evidence": "People need to know which action can proceed and which one requires a decision."
+        },
+        {
+          "id": "SIM-DES-03",
+          "title": "Carry evidence to the decision",
+          "summary": "Open the case and its evaluation directly from a judgment packet.",
+          "evidence": "The next owner can review the claim alongside its source coverage."
+        }
+      ],
+      "changes": [
+        {
+          "id": "SIM-LESSON-01",
+          "title": "Receipts determine completion",
+          "summary": "The outline showed progress. The review receipt still gates completion.",
+          "question": "How can the next roadmap increment make missing receipts visible earlier?",
+          "target": "roadmap-customer-progress"
+        },
+        {
+          "id": "SIM-LESSON-02",
+          "title": "Show the cost of a promotion",
+          "summary": "A new increment competes for the same review capacity as planned work.",
+          "question": "Which customer-progress capability should get the next delivery slot?",
+          "target": "roadmap-customer-progress"
+        }
+      ]
+    }
+  },
+  "recorded_snapshot": {
+    "capacity": 3,
+    "recordedOn": "Dec 2, 2026",
+    "overview": {
+      "northStar": {
+        "original": 25,
+        "achieved": 15,
+        "countingRule": "The snapshot captures original agreed milestones and supporting evidence at the time of recording.",
+        "milestones": [
+          {
+            "label": "Plan agreed",
+            "completed": 5,
+            "total": 5
+          },
+          {
+            "label": "Evidence collected",
+            "completed": 5,
+            "total": 9
+          },
+          {
+            "label": "Progress reviewed",
+            "completed": 3,
+            "total": 6
+          },
+          {
+            "label": "Outcome recorded",
+            "completed": 2,
+            "total": 5
+          }
+        ]
+      },
+      "metrics": {
+        "business": {
+          "summary": "Capabilities recorded at snapshot time.",
+          "detail": "Goals are active in the Now horizon. Count each roadmap capability once across all horizons.",
+          "destination": [
+            "strategy",
+            "roadmap",
+            "roadmap-customer-progress"
+          ],
+          "action": "Open company roadmap"
+        },
+        "product": {
+          "summary": "Increments captured in the recorded roadmap.",
+          "detail": "The increment count includes scoped work across roadmap horizons. Evidence and horizon are tracked on the roadmap.",
+          "destination": [
+            "strategy",
+            "roadmap",
+            "roadmap-customer-progress"
+          ],
+          "action": "See roadmap increments"
+        },
+        "delivery": {
+          "value": 5,
+          "summary": "Delivery items captured at recording.",
+          "detail": "Delivery items track work through the build pipeline and operating case path.",
+          "destination": [
+            "execution",
+            "build",
+            "delivery-pipeline"
+          ],
+          "action": "Open delivery pipeline"
+        }
+      },
+      "receipt": {
+        "id": "SNAP-REC-01",
+        "summary": "The next milestone was awaiting evidence when this snapshot was recorded.",
+        "detail": "The planning milestone has its review receipt. The next milestone is tracked separately.",
+        "unresolved": 1
+      },
+      "lifecycle": {
+        "subject": "Recorded milestone evidence",
+        "steps": [
+          {
+            "title": "Strategy",
+            "detail": "Inspect the goal and roadmap",
+            "destination": [
+              "strategy",
+              "roadmap",
+              "roadmap-customer-progress"
+            ]
+          },
+          {
+            "title": "Build",
+            "detail": "Trace spec to release",
+            "destination": [
+              "execution",
+              "build",
+              "delivery-pipeline"
+            ]
+          },
+          {
+            "title": "Run",
+            "detail": "Review AI work and evidence",
+            "destination": [
+              "execution",
+              "run",
+              "inspect-ai-work"
+            ]
+          },
+          {
+            "title": "Judgment",
+            "detail": "Review decision packets",
+            "destination": [
+              "decisions",
+              "judgment",
+              "decision-ready"
+            ]
+          }
+        ]
+      }
+    },
+    "strategy": {
+      "roadmap": [
+        {
+          "id": "roadmap-customer-progress",
+          "horizon": "Now",
+          "goal": "Summarize customer progress",
+          "capability": "Milestone evidence",
+          "increment": "Define the milestone measure",
+          "stage": "Outcome · baseline",
+          "detail": "This baseline records the counting rule for originally agreed milestones and the evidence required to close them.",
+          "supports": [
+            "Summarize customer progress",
+            "Clarify ownership"
+          ]
+        },
+        {
+          "id": "roadmap-snapshot-layout",
+          "horizon": "Next",
+          "goal": "Clarify ownership",
+          "capability": "Delivery review",
+          "increment": "Define the review surfaces",
+          "stage": "Build · design recorded",
+          "detail": "The baseline defines the home for each workflow so follow-up decisions can be found without duplicating the roadmap.",
+          "supports": [
+            "Clarify ownership"
+          ]
+        },
+        {
+          "id": "roadmap-snapshot-handoff",
+          "horizon": "Later",
+          "goal": "Reliable delivery reviews",
+          "capability": "Delivery review",
+          "increment": "Document the handoff",
+          "stage": "Run · proposed",
+          "detail": "A handoff requires local checks, passing CI, and an independent reviewer.",
+          "supports": [
+            "Reliable delivery reviews",
+            "Clarify ownership"
+          ],
+          "link": {
+            "label": "Follow the delivery pipeline",
+            "route": [
+              "execution",
+              "build",
+              "delivery-pipeline"
+            ]
+          }
+        },
+        {
+          "id": "roadmap-snapshot-coverage",
+          "horizon": "Undated",
+          "goal": "Reliable delivery reviews",
+          "capability": "Milestone evidence",
+          "increment": "Review coverage gaps",
+          "stage": "Outcome · open question",
+          "detail": "Review which sources would support a future coverage measure.",
+          "supports": [
+            "Reliable delivery reviews"
+          ]
+        }
+      ],
+      "experiments": [
+        {
+          "id": "REC-EXP-01",
+          "title": "Compare executive summary layouts",
+          "status": "Archived",
+          "evidence": "The baseline records a compact summary with operational detail one click deeper."
+        },
+        {
+          "id": "REC-EXP-02",
+          "title": "Add a second delivery timeline",
+          "status": "Declined",
+          "evidence": "The baseline keeps the company roadmap as the single home for planned work."
+        }
+      ],
+      "gates": [
+        {
+          "title": "Sanitized baseline",
+          "rule": "Allow only synthetic records in published fixtures."
+        },
+        {
+          "title": "Decision authority",
+          "rule": "Record who owns consequential approvals."
+        },
+        {
+          "title": "Capacity check",
+          "rule": "Include the available delivery slots in the planning baseline."
+        }
+      ],
+      "priorities": [
+        {
+          "id": "REC-PRI-01",
+          "title": "Define milestone counting",
+          "inputs": {
+            "impact": 5,
+            "confidence": 1,
+            "effort": 1
+          },
+          "reason": "Baseline measure for customer progress."
+        },
+        {
+          "id": "REC-PRI-02",
+          "title": "Define independent verification",
+          "inputs": {
+            "impact": 5,
+            "confidence": 0.92,
+            "effort": 1
+          },
+          "reason": "Baseline ownership for verification after merge."
+        },
+        {
+          "id": "REC-PRI-03",
+          "title": "Document workspace boundaries",
+          "inputs": {
+            "impact": 4,
+            "confidence": 0.95,
+            "effort": 1
+          },
+          "reason": "Cross-workspace links should preserve a single home for each workflow."
+        },
+        {
+          "id": "REC-PRI-04",
+          "title": "Outline the evidence receipt",
+          "inputs": {
+            "impact": 4,
+            "confidence": 0.8,
+            "effort": 1
+          },
+          "reason": "Define the artifact that supports a completion claim."
+        },
+        {
+          "id": "REC-PRI-05",
+          "title": "Define the mobile review path",
+          "inputs": {
+            "impact": 4,
+            "confidence": 1,
+            "effort": 2
+          },
+          "reason": "The same review controls need to work on narrow viewports."
+        },
+        {
+          "id": "REC-PRI-06",
+          "title": "Record contribution ownership",
+          "inputs": {
+            "impact": 3,
+            "confidence": 0.85,
+            "effort": 2
+          },
+          "reason": "Record names by role so handoffs are traceable."
+        },
+        {
+          "id": "REC-PRI-07",
+          "title": "Outline source coverage",
+          "inputs": {
+            "impact": 2,
+            "confidence": 0.8,
+            "effort": 2
+          },
+          "reason": "The baseline leaves source selection open for a later review."
+        }
+      ],
+      "capacity": {
+        "available": 3,
+        "committed": 2
+      }
+    },
+    "execution": {
+      "caseId": "STU-208",
+      "title": "Recorded milestone review",
+      "summary": "Inspect the fixed case record and the authority rules applied at the time of capture.",
+      "stages": [
+        {
+          "id": "REC-RUN-01",
+          "title": "Intake logged",
+          "status": "Recorded",
+          "detail": "A case update was present at capture."
+        },
+        {
+          "id": "REC-RUN-02",
+          "title": "Milestone matched",
+          "status": "Recorded",
+          "detail": "The case record references an agreed planning milestone."
+        },
+        {
+          "id": "REC-RUN-03",
+          "title": "Evidence assembled",
+          "status": "Recorded",
+          "detail": "The captured packet contains a planning artifact and a review receipt."
+        },
+        {
+          "id": "REC-RUN-04",
+          "title": "Source coverage checked",
+          "status": "Recorded",
+          "detail": "The review receipt links to the agreed planning artifact."
+        },
+        {
+          "id": "REC-RUN-05",
+          "title": "Authority assessed",
+          "status": "Recorded",
+          "detail": "The internal notice was in scope. The recommendation required coach review."
+        },
+        {
+          "id": "REC-RUN-06",
+          "title": "Internal notice recorded",
+          "status": "PASS",
+          "detail": "The fixed record contains the internal notice receipt."
+        },
+        {
+          "id": "REC-RUN-07",
+          "title": "Coach brief reviewed",
+          "status": "PASS",
+          "detail": "The captured coach brief includes a qualified disposition."
+        },
+        {
+          "id": "REC-RUN-08",
+          "title": "Completion assessed",
+          "status": "PASS",
+          "detail": "Both required records were present at capture."
+        },
+        {
+          "id": "REC-RUN-09",
+          "title": "Outcome logged",
+          "status": "Recorded",
+          "detail": "The fixed case record includes the planning milestone result."
+        }
+      ],
+      "contracts": [
+        {
+          "id": "REC-EVAL-01",
+          "name": "Notification",
+          "status": "PASS",
+          "summary": "Internal receipt notice",
+          "rule": "An approved internal notice acknowledges the captured evidence.",
+          "evidence": "The notice receipt and case identifier match.",
+          "disposition": "The fixed case record includes the notice receipt."
+        },
+        {
+          "id": "REC-EVAL-02",
+          "name": "Preparation",
+          "status": "PASS",
+          "summary": "Coach brief reviewed",
+          "rule": "A coach reviews the brief against the agreed planning milestone.",
+          "evidence": "The planning artifact and its review receipt are attached.",
+          "disposition": "The recorded recommendation includes the coach’s qualification."
+        },
+        {
+          "id": "REC-EVAL-03",
+          "name": "Completion",
+          "status": "PASS",
+          "summary": "Completion evidence on record",
+          "rule": "Both the planning artifact and review receipt are needed.",
+          "evidence": "The fixed record contains both.",
+          "disposition": "The case outcome was recorded at capture."
+        }
+      ],
+      "aiWork": {
+        "id": "REC-EVAL-02",
+        "status": "PASS",
+        "caseId": "STU-208",
+        "coachId": "COA-027",
+        "grounded": 10,
+        "useful": 9,
+        "total": 10,
+        "unsupportedClaim": null,
+        "correction": "The planning artifact satisfies the agreed planning milestone. Any later submission is a separate milestone.",
+        "sourceCoverage": [
+          {
+            "label": "Planning artifact",
+            "status": "Available",
+            "finding": "Supports the agreed planning outcome."
+          },
+          {
+            "label": "Review receipt",
+            "status": "Available",
+            "finding": "Records the coach’s review of the planning artifact."
+          }
+        ],
+        "evalDetail": "The fixed review recorded 10 source-grounded claims and nine useful items."
+      },
+      "pipeline": [
+        {
+          "id": "REC-BUILD-01",
+          "title": "Requirement",
+          "status": "Recorded",
+          "detail": "Capture the original reporting requirement."
+        },
+        {
+          "id": "REC-BUILD-02",
+          "title": "Spec PR",
+          "status": "Recorded",
+          "detail": "Retain the approved counting rule."
+        },
+        {
+          "id": "REC-BUILD-03",
+          "title": "Multi-Agent Build PR",
+          "status": "Recorded",
+          "detail": "Retain the accepted build evidence."
+        },
+        {
+          "id": "REC-BUILD-04",
+          "title": "CI Eval Gate",
+          "status": "Recorded",
+          "detail": "Retain the recorded check result."
+        },
+        {
+          "id": "REC-BUILD-05",
+          "title": "Independent Verify",
+          "status": "Recorded",
+          "detail": "Retain the independent review result."
+        },
+        {
+          "id": "REC-BUILD-06",
+          "title": "Release Review",
+          "status": "Recorded",
+          "detail": "Retain the release disposition."
+        },
+        {
+          "id": "REC-BUILD-07",
+          "title": "Deploy",
+          "status": "Recorded",
+          "detail": "Retain the artifact record."
+        }
+      ],
+      "credits": [
+        {
+          "actor": "Spec lead",
+          "contribution": "Counting rule and reporting spec",
+          "gate": "Spec PR"
+        },
+        {
+          "actor": "Build agent",
+          "contribution": "Snapshot report implementation",
+          "gate": "Multi-Agent Build PR"
+        },
+        {
+          "actor": "Independent verifier",
+          "contribution": "Recorded reporting check",
+          "gate": "Independent Verify"
+        }
+      ],
+      "journey": [
+        {
+          "id": "REC-JRN-01",
+          "title": "Agree the planning milestone",
+          "owner": "Coach",
+          "evidence": "Planning milestone agreement",
+          "handoff": "The case ledger retained the agreed outcome."
+        },
+        {
+          "id": "REC-JRN-02",
+          "title": "Capture the planning artifact",
+          "owner": "Case operator",
+          "evidence": "Planning artifact and receipt",
+          "handoff": "The snapshot retained both source records."
+        },
+        {
+          "id": "REC-JRN-03",
+          "title": "Record the disposition",
+          "owner": "Coach",
+          "evidence": "Qualified disposition",
+          "handoff": "The case record retained the scope of completion."
+        }
+      ]
+    },
+    "decisions": {
+      "ready": [
+        {
+          "id": "REC-JUDGE-01",
+          "title": "Review the recorded milestone disposition",
+          "recommendation": "Accept the disposition within the agreed planning scope.",
+          "owner": "Coach",
+          "evidence": "The snapshot includes the artifact and its review receipt.",
+          "tradeoff": "Use the captured disposition or reopen the record with new evidence.",
+          "displacedWork": "None recorded",
+          "nextExecutor": "Case operator"
+        }
+      ],
+      "needsWork": [
+        {
+          "id": "REC-JUDGE-02",
+          "title": "Review the next milestone separately",
+          "recommendation": "Review submission evidence against the next milestone agreement.",
+          "owner": "Coach",
+          "evidence": "The captured evidence supports the planning milestone.",
+          "tradeoff": "Wait for submission evidence or request an updated schedule.",
+          "displacedWork": "None recorded",
+          "nextExecutor": "Coach",
+          "inspect": true
+        }
+      ],
+      "history": [
+        {
+          "id": "REC-HIST-01",
+          "title": "Retain the original scope of completion",
+          "recommendation": "Keep the captured planning outcome scoped to planning.",
+          "owner": "Coach",
+          "evidence": "The planning agreement defines the recorded outcome.",
+          "tradeoff": "Keep the next milestone separate or revise the agreement.",
+          "displacedWork": "None recorded",
+          "nextExecutor": "Case operator"
+        }
+      ],
+      "design": [
+        {
+          "id": "REC-DES-01",
+          "title": "Retain the capture boundary",
+          "summary": "Give the recorded case its own evidence and decision history.",
+          "evidence": "The snapshot has its own sources, review outcome, and case identifier."
+        }
+      ],
+      "changes": [
+        {
+          "id": "REC-LESSON-01",
+          "title": "Preserve the scope of a receipt",
+          "summary": "A planning receipt supports the planning milestone.",
+          "question": "What should the next milestone agreement count as completed?",
+          "target": "roadmap-customer-progress"
+        }
+      ]
+    }
+  },
+  "connected_live": null
+}

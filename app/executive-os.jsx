@@ -1,0 +1,277 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Execution, Decisions } from "./operations";
+import Overview from "./overview";
+import Strategy from "./strategy";
+
+const SCENARIO = "illustrative_scenario";
+const SNAPSHOT = "recorded_snapshot";
+const MODE_LABELS = {
+  [SCENARIO]: "Illustrative scenario",
+  [SNAPSHOT]: "Recorded snapshot",
+};
+
+const WORKSPACES = {
+  overview: { title: "Overview" },
+  strategy: {
+    title: "Strategy",
+    tabs: {
+      roadmap: "Company roadmap",
+      experiments: "Ideas & experiments",
+      priorities: "Priorities & capacity",
+    },
+    Panel: Strategy,
+  },
+  execution: {
+    title: "Execution",
+    tabs: { run: "Run", build: "Build", journey: "Journey map" },
+    Panel: Execution,
+  },
+  decisions: {
+    title: "Decisions & Learning",
+    shortTitle: "Decisions",
+    tabs: {
+      judgment: "For judgment",
+      history: "Decisions and why",
+      design: "Design choices",
+      changes: "What changed",
+    },
+    Panel: Decisions,
+  },
+};
+
+function initialView(data) {
+  return {
+    workspace: "overview",
+    tabs: { strategy: "roadmap", execution: "run", decisions: "judgment" },
+    promoted: false,
+    capacity: data.capacity,
+  };
+}
+
+function Drawer({ drawer, close }) {
+  const dialogRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  function trapTab(event) {
+    if (event.key !== "Tab") return;
+
+    const controls = [...event.currentTarget.querySelectorAll(
+      'button, a[href], input, select, textarea, summary, [tabindex="0"]',
+    )].filter((control) => (
+      control.tabIndex >= 0 && !control.matches(":disabled") &&
+      control.getClientRects().length > 0
+    ));
+    const first = controls[0];
+    const last = controls.at(-1);
+    const active = document.activeElement;
+
+    if (event.shiftKey && (active === first || !controls.includes(active))) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && (active === last || !controls.includes(active))) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+
+  return (
+    <dialog
+      aria-labelledby="drawer-title"
+      aria-modal="true"
+      className="drawer"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onKeyDown={trapTab}
+      ref={dialogRef}
+    >
+      <div className="drawer-header">
+        <button autoFocus className="button quiet" onClick={close} type="button">
+          <span aria-hidden="true">←</span> Back
+        </button>
+        <h2 id="drawer-title">{drawer.title}</h2>
+      </div>
+      <div className="drawer-body">{drawer.content}</div>
+    </dialog>
+  );
+}
+
+export default function ExecutiveOS({ modes }) {
+  const [mode, setMode] = useState(SCENARIO);
+  const [modeViews, setModeViews] = useState(() => ({
+    [SCENARIO]: initialView(modes[SCENARIO]),
+    [SNAPSHOT]: initialView(modes[SNAPSHOT]),
+  }));
+  const [drawer, setDrawer] = useState(null);
+  const [focusRequest, setFocusRequest] = useState(null);
+  const opener = useRef(null);
+  const data = modes[mode];
+  const view = modeViews[mode];
+  const { title, tabs, Panel } = WORKSPACES[view.workspace];
+
+  useEffect(() => {
+    if (!focusRequest) return;
+
+    const frame = requestAnimationFrame(() => {
+      const element = document.getElementById(focusRequest.id);
+      element?.scrollIntoView({ block: "center" });
+      element?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusRequest]);
+
+  function updateView(update) {
+    setModeViews((previous) => ({
+      ...previous,
+      [mode]: { ...previous[mode], ...update(previous[mode]) },
+    }));
+  }
+
+  function go(workspace, tab, target) {
+    updateView((previous) => ({
+      workspace,
+      tabs: tab ? { ...previous.tabs, [workspace]: tab } : previous.tabs,
+    }));
+    setDrawer(null);
+    setFocusRequest(target ? { id: target } : null);
+    if (!target) window.scrollTo(0, 0);
+  }
+
+  function changeMode(nextMode) {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setFocusRequest(null);
+    window.scrollTo(0, 0);
+  }
+
+  function resetScenario() {
+    setModeViews((previous) => ({ ...previous, [SCENARIO]: initialView(modes[SCENARIO]) }));
+    setFocusRequest(null);
+    window.scrollTo(0, 0);
+  }
+
+  function openDrawer(content) {
+    if (!drawer && !opener.current) opener.current = document.activeElement;
+    setDrawer(content);
+  }
+
+  function closeDrawer() {
+    const control = opener.current;
+    opener.current = null;
+    setDrawer(null);
+    requestAnimationFrame(() => control?.focus({ preventScroll: true }));
+  }
+
+  const props = {
+    data,
+    mode,
+    openDrawer,
+    go,
+    promoted: view.promoted,
+    capacity: view.capacity,
+    target: focusRequest?.id,
+  };
+
+  return (
+    <>
+      <div
+        data-app-surface
+        inert={drawer ? true : undefined}
+        onClickCapture={(event) => {
+          opener.current = event.target.closest("[data-drawer-trigger]");
+        }}
+      >
+        <header className="topbar">
+          <div className="topbar-inner frame">
+            <button className="brand" onClick={() => go("overview")} type="button">
+              <span aria-hidden="true" className="brand-mark" />
+              Ivylevel OS
+            </button>
+            <nav aria-label="Workspaces" className="workspace-nav">
+              {Object.entries(WORKSPACES).map(([key, workspace]) => (
+                <button
+                  aria-current={view.workspace === key ? "page" : undefined}
+                  className="workspace-tab"
+                  key={key}
+                  onClick={() => go(key)}
+                  type="button"
+                >
+                  <span className={workspace.shortTitle ? "full-tab-label" : undefined}>
+                    {workspace.title}
+                  </span>
+                  {workspace.shortTitle && (
+                    <span className="short-tab-label">{workspace.shortTitle}</span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </header>
+        <div className="mode-ribbon" data-mode-ribbon>
+          <div className="mode-ribbon-inner frame">
+            <nav aria-label="Data mode" className="mode-options">
+              {Object.entries(MODE_LABELS).map(([key, label]) => (
+                <button
+                  aria-pressed={mode === key}
+                  className="mode-option"
+                  key={key}
+                  onClick={() => changeMode(key)}
+                  type="button"
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            {mode === SCENARIO ? (
+              <button className="button quiet reset" onClick={resetScenario} type="button">
+                Reset scenario
+              </button>
+            ) : (
+              <p className="snapshot-note">Recorded {data.recordedOn}</p>
+            )}
+          </div>
+        </div>
+        <main className="workbench frame" id={view.workspace}>
+          {Panel ? (
+            <>
+              <h1 className="workspace-heading">{title}</h1>
+              <nav aria-label={title + " views"} className="workspace-subnav">
+                {Object.entries(tabs).map(([key, label]) => (
+                  <button
+                    aria-pressed={view.tabs[view.workspace] === key}
+                    className="subnav-tab"
+                    key={key}
+                    onClick={() => go(view.workspace, key)}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              <Panel
+                {...props}
+                key={mode + ":" + view.workspace}
+                tab={view.tabs[view.workspace]}
+                setCapacity={(capacity) => {
+                  if (mode === SCENARIO) updateView(() => ({ capacity }));
+                }}
+                promote={() => {
+                  if (mode === SCENARIO) updateView(() => ({ promoted: true }));
+                }}
+              />
+            </>
+          ) : <Overview {...props} />}
+        </main>
+      </div>
+      {drawer && <Drawer close={closeDrawer} drawer={drawer} />}
+    </>
+  );
+}
