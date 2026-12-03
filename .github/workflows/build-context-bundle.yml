@@ -1,0 +1,41 @@
+name: Build Universal Context Bundle & Zero-PII Check
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  context-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Zero-PII & Secret Pattern Scan
+        run: |
+          if grep -rnE "(@gmail\.com|@yahoo\.com|sk-[a-zA-Z0-9]{20,}|ghp_[a-zA-Z0-9]{20,})" docs/ openspec/ decisions/ STATE.md AGENTS.md 2>/dev/null; then
+            echo "BLOCK: Potential PII or secret detected."
+            exit 1
+          fi
+          echo "PASS: Zero-PII scan clean."
+
+      - name: Compile dist/UNIVERSAL-CONTEXT.md (<15 KB)
+        run: |
+          mkdir -p dist
+          {
+            echo "# Ivylevel OS — Auto-Compiled Universal Context Bundle"
+            echo "Generated: $(date -u +%Y-%m-%dT%H:%M:%SZ) · Commit: ${GITHUB_SHA::8}"
+            echo ""
+            cat AGENTS.md
+            echo ""
+            echo "---"
+            echo ""
+            cat STATE.md
+          } > dist/UNIVERSAL-CONTEXT.md
+          SIZE=$(wc -c < dist/UNIVERSAL-CONTEXT.md)
+          echo "Bundle size: ${SIZE} bytes"
+          if [ "$SIZE" -gt 15360 ]; then
+            echo "HOLD: UNIVERSAL-CONTEXT.md exceeds 15 KB budget. Trim STATE.md."
+            exit 1
+          fi
