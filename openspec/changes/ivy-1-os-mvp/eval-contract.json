@@ -1,0 +1,38 @@
+{
+  "checks": [
+    {
+      "description": "At 1280x800, Overview shows Ivylevel OS identity, By Siraj trigger, North Star (68% · 17/25), 3 supporting macro cards, 1 receipt unresolved, and PASS/HOLD/BLOCK contracts without vertical scrolling.",
+      "id": "CHK-01-ABOVE-FOLD-1280",
+      "severity": "BLOCK"
+    },
+    {
+      "description": "Every visible interactive button, tab, and input has width >= 44px AND height >= 44px across 1440, 1280, 390, and 320 viewports.",
+      "id": "CHK-02-TOUCH-TARGETS-44",
+      "severity": "BLOCK"
+    },
+    {
+      "description": "All working navigation labels (including phone bottom tabs at 390px and 320px) are >= 14px; zero horizontal overflow.",
+      "id": "CHK-03-LABEL-FLOOR-14",
+      "severity": "BLOCK"
+    },
+    {
+      "description": "Every drawer/modal sets aria-modal='true', isolates background (inert), traps Tab/Shift+Tab, closes on Escape, and restores focus to opener.",
+      "id": "CHK-04-MODAL-A11Y",
+      "severity": "BLOCK"
+    },
+    {
+      "description": "Promotion creates 1 linked increment in Scenario extension lane without mutating the 7 seed priorities or Recorded snapshot; Reset restores initial fixture; zero cross-artboard pick/tab leakage.",
+      "id": "CHK-05-STATE-ISOLATION",
+      "severity": "BLOCK"
+    },
+    {
+      "description": "Zero personal emails, raw student/family names, private tokens, or live access links in repository or rendered DOM.",
+      "id": "CHK-06-ZERO-PII",
+      "severity": "BLOCK"
+    }
+  ],
+  "contract_id": "EVAL-P1-IVY-1",
+  "gate_policy": "Any BLOCK or HOLD check fails CI regardless of historical pass rate.",
+  "target": "sirajnazir/ivylevel-os (v0.1.0 MVP UI)",
+  "version": "1.0.0"
+}
