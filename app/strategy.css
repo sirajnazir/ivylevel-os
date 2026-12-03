@@ -1,0 +1,467 @@
+.strategy-content {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.strategy-content :is(h3, h4, p),
+.strategy-drawer :is(h3, p, dl) {
+  margin: 0;
+}
+
+.strategy-content h3,
+.strategy-drawer h3 {
+  color: var(--wine);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.strategy-content .section-intro p {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.strategy-roadmap {
+  overflow: hidden;
+  padding: 0;
+}
+
+.strategy-roadmap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.strategy-roadmap th,
+.strategy-roadmap td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.strategy-roadmap th {
+  background: var(--paper);
+  color: var(--wine);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.strategy-roadmap td {
+  font-size: 0.9375rem;
+}
+
+.strategy-roadmap-row td:first-child {
+  width: 9%;
+}
+
+.strategy-roadmap-row td:nth-child(2),
+.strategy-roadmap-row td:nth-child(3),
+.strategy-roadmap-row td:last-child {
+  width: 20%;
+}
+
+.strategy-roadmap-row:last-of-type td {
+  border-bottom: 0;
+}
+
+.strategy-row-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  margin: -6px -8px;
+  width: calc(100% + 16px);
+  border-radius: 6px;
+  color: var(--berry);
+  text-align: left;
+  font-weight: 700;
+}
+
+.strategy-row-toggle:hover {
+  background: var(--paper);
+}
+
+.strategy-toggle-icon {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.strategy-roadmap-detail td {
+  background: var(--paper);
+  padding-block: 14px;
+}
+
+.strategy-roadmap-detail p {
+  max-width: 70ch;
+}
+
+.strategy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px 4px;
+}
+
+.strategy-tags strong {
+  color: var(--wine);
+  font-size: 0.875rem;
+}
+
+.strategy-mobile-label {
+  display: none;
+}
+
+.strategy-experiments,
+.strategy-priority-layout {
+  display: grid;
+  gap: 14px;
+}
+
+.strategy-experiments {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.strategy-priority-layout {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.strategy-experiment,
+.strategy-gates,
+.strategy-priorities,
+.strategy-capacity,
+.strategy-extension {
+  min-width: 0;
+  padding: 18px;
+}
+
+.strategy-experiment {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 10px;
+}
+
+.strategy-card-meta {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.strategy-record-id,
+.strategy-packet-id {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.strategy-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.strategy-gates ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 22px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strategy-gates li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  border-left: 2px solid var(--signal);
+  padding-left: 10px;
+}
+
+.strategy-gates li strong {
+  color: var(--berry);
+  font-size: 0.9375rem;
+}
+
+.strategy-gates li span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.strategy-priority-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strategy-priority-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.strategy-priority-list summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 12px;
+  padding-block: 7px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.strategy-priority-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.strategy-priority-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.strategy-priority-score {
+  color: var(--berry);
+  white-space: nowrap;
+  font-weight: 750;
+}
+
+.strategy-priority-score .muted {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.strategy-disclosure-icon {
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+}
+
+.strategy-priority-list details[open] .strategy-disclosure-icon {
+  transform: rotate(225deg) translateY(-2px);
+}
+
+.strategy-score-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 4px 0 8px;
+}
+
+.strategy-score-inputs dt,
+.strategy-facts dt {
+  color: var(--berry);
+  font-weight: 700;
+}
+
+.strategy-score-inputs dt,
+.strategy-score-note,
+.strategy-content .strategy-priority-rationale {
+  font-size: 0.875rem;
+}
+
+.strategy-score-inputs dd,
+.strategy-facts dd {
+  margin: 0;
+}
+
+.strategy-content .strategy-priority-rationale {
+  margin-bottom: 12px;
+}
+
+.strategy-capacity-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  margin-top: 8px;
+}
+
+.strategy-capacity-total strong {
+  color: var(--wine);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.strategy-capacity-track {
+  height: 9px;
+  border-radius: 20px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 12px 0 6px;
+}
+
+.strategy-capacity-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--berry);
+}
+
+.strategy-content .strategy-capacity-status {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.strategy-capacity-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 12px;
+}
+
+.strategy-capacity-stepper > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.strategy-capacity-stepper .button {
+  min-width: 44px;
+  padding-inline: 8px;
+  font-size: 1.25rem;
+}
+
+.strategy-capacity-stepper output {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.strategy-extension {
+  display: grid;
+  gap: 9px;
+  justify-items: start;
+}
+
+.strategy-increment {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+  background: var(--paper);
+  padding: 12px;
+  border-radius: 8px;
+  scroll-margin-block: 24px 80px;
+}
+
+.strategy-increment:focus {
+  outline: 2px solid var(--berry);
+  outline-offset: 2px;
+}
+
+.strategy-drawer {
+  display: grid;
+  gap: 13px;
+  justify-items: start;
+}
+
+.strategy-drawer .strategy-recommendation {
+  color: var(--wine);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.strategy-facts {
+  display: grid;
+  width: 100%;
+}
+
+.strategy-facts > div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.strategy-facts dt {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .strategy-experiments,
+  .strategy-priority-layout,
+  .strategy-gates ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .strategy-roadmap {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .strategy-roadmap :is(table, tbody, tr) {
+    display: block;
+  }
+
+  .strategy-roadmap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .strategy-roadmap .strategy-roadmap-row {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    margin-bottom: 10px;
+    padding: 6px 12px;
+  }
+
+  .strategy-roadmap .strategy-roadmap-row td {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    min-height: 30px;
+    border-bottom: 0;
+  }
+
+  .strategy-roadmap .strategy-mobile-label {
+    display: block;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .strategy-roadmap .strategy-horizon {
+    justify-self: start;
+  }
+
+  .strategy-roadmap .strategy-roadmap-detail[hidden] {
+    display: none;
+  }
+
+  .strategy-roadmap-detail td {
+    display: block;
+    margin: -6px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .strategy-experiment,
+  .strategy-gates,
+  .strategy-priorities,
+  .strategy-capacity,
+  .strategy-extension {
+    padding: 13px;
+  }
+}
