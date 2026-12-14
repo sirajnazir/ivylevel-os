@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewPilot, ChangeImpact, verdictLabels } from "./decision";
 import { Fragment, useEffect, useState } from "react";
 
 const roadmapColumns = [
@@ -91,66 +92,9 @@ function Roadmap({ items, target, go }) {
   );
 }
 
-function ChangeImpact({ promotion, capacity, committed }) {
-  return (
-    <dl className="strategy-facts">
-      <div>
-        <dt>Added increment</dt>
-        <dd>{promotion.title} · {promotion.incrementId}</dd>
-      </div>
-      <div>
-        <dt>Displaced work</dt>
-        <dd>{promotion.displacedTitle} · {promotion.displacedId}</dd>
-      </div>
-      <div>
-        <dt>Delivery capacity</dt>
-        <dd>{committed} of {capacity} slots committed. The exchange uses the same delivery slot.</dd>
-      </div>
-      <div>
-        <dt>Human judgment</dt>
-        <dd>{promotion.guardrail}</dd>
-      </div>
-    </dl>
-  );
-}
-
-function PromotionPacket({ promotion, capacity, committed, onPromote }) {
-  return (
-    <div className="strategy-drawer">
-      <p className="strategy-packet-id">{promotion.decisionId}</p>
-      <p className="strategy-recommendation">{promotion.recommendation}</p>
-      <dl className="strategy-facts">
-        <div><dt>Decision owner</dt><dd>{promotion.owner}</dd></div>
-        <div><dt>Key evidence</dt><dd>{promotion.evidence}</dd></div>
-        <div><dt>Alternative</dt><dd>{promotion.alternative}</dd></div>
-        <div><dt>Next executor</dt><dd>{promotion.nextExecutor}</dd></div>
-      </dl>
-      <h3>Change impact</h3>
-      <ChangeImpact promotion={promotion} capacity={capacity} committed={committed} />
-      <button className="button primary" type="button" onClick={onPromote}>Promote experiment</button>
-    </div>
-  );
-}
-
-function Experiments({ strategy, scenario, promoted, capacity, promote, openDrawer, go }) {
-  const { experiments, promotion, capacity: load } = strategy;
-
-  function preparePromotion() {
-    openDrawer({
-      title: "Prepare promotion decision",
-      content: (
-        <PromotionPacket
-          promotion={promotion}
-          capacity={capacity}
-          committed={load.committed}
-          onPromote={() => {
-            promote();
-            go("strategy", "priorities", "scenario-work");
-          }}
-        />
-      ),
-    });
-  }
+function Experiments(props) {
+  const { data, scenario, verdict, promoted, go } = props;
+  const { experiments, promotion } = data.strategy;
 
   return (
     <section className="strategy-content" aria-labelledby="experiments-heading">
@@ -161,7 +105,7 @@ function Experiments({ strategy, scenario, promoted, capacity, promote, openDraw
       <div className="strategy-experiments">
         {experiments.map((experiment) => {
           const canPromote = scenario && experiment.id === promotion.experimentId;
-          const status = canPromote && promoted ? "Promoted" : experiment.status;
+          const status = canPromote && verdict ? verdictLabels[verdict] : experiment.status;
 
           return (
             <article className="surface strategy-experiment" key={experiment.id} id={experiment.id} tabIndex={-1}>
@@ -171,10 +115,24 @@ function Experiments({ strategy, scenario, promoted, capacity, promote, openDraw
               </header>
               <h3>{experiment.title}</h3>
               <p>{experiment.evidence}</p>
-              {canPromote && !promoted && (
-                <button className="button primary" type="button" data-drawer-trigger onClick={preparePromotion}>
+              {canPromote && !verdict && (
+                <button className="button primary" type="button" data-drawer-trigger onClick={() => reviewPilot(props)}>
                   Prepare promotion decision
                 </button>
+              )}
+              {canPromote && (
+                <details className="decision-details">
+                  <summary>What did the test measure?</summary>
+                  <dl className="strategy-facts">
+                    <div><dt>Problem</dt><dd>Reviewers can miss the proof needed to close a milestone.</dd></div>
+                    <div><dt>Hypothesis</dt><dd>Asking for evidence at handoff will reveal gaps sooner.</dd></div>
+                    <div><dt>Observed result</dt><dd>4 of 5 synthetic cases included evidence. No comparison group is recorded.</dd></div>
+                    <div><dt>Decision rule, deadline and cost</dt><dd>Not set yet. The founder can consider a pilot, but paid demand is unknown.</dd></div>
+                  </dl>
+                </details>
+              )}
+              {canPromote && verdict && !promoted && (
+                <button className="button secondary" onClick={() => go("decisions", "history", promotion.decisionId)}>See decision record</button>
               )}
               {canPromote && promoted && (
                 <div className="strategy-action-group">
@@ -197,7 +155,7 @@ function Experiments({ strategy, scenario, promoted, capacity, promote, openDraw
 function PriorityRows({ priorities }) {
   return (
     <div className="surface strategy-priorities">
-      <h3>Seeded priorities</h3>
+      <h3>Original priorities</h3>
       <ol className="strategy-priority-list">
         {priorities.map((priority) => {
           const { impact, confidence, effort } = priority.inputs;
@@ -240,7 +198,7 @@ function Capacity({ load, available, scenario, setCapacity }) {
 
   return (
     <div className="surface strategy-capacity">
-      <h3>Delivery capacity</h3>
+      <h3 id="delivery-capacity" tabIndex={-1}>Delivery capacity</h3>
       <div className="strategy-capacity-total">
         <strong>{load.committed} / {available}</strong>
         <span className="muted">slots committed</span>
@@ -326,6 +284,7 @@ function Priorities({ strategy, scenario, promoted, capacity, setCapacity, openD
               <button className="button quiet" type="button" onClick={() => go("decisions", "history", promotion.decisionId)}>
                 See promotion decision
               </button>
+              <button className="button secondary" onClick={() => go("execution", "build", "linked-build")}>Follow the pilot</button>
             </article>
           ) : <p className="muted">Promoted increments appear here.</p>}
           <button className="button secondary" type="button" data-drawer-trigger onClick={inspectImpact}>
@@ -337,22 +296,13 @@ function Priorities({ strategy, scenario, promoted, capacity, setCapacity, openD
   );
 }
 
-export default function Strategy({ data, tab, mode, promoted, capacity, setCapacity, promote, openDrawer, go, target }) {
+export default function Strategy(props) {
+  const { data, tab, mode, promoted, capacity, setCapacity, openDrawer, go, target } = props;
   const { strategy } = data;
   const scenario = mode === "illustrative_scenario";
 
   if (tab === "experiments") {
-    return (
-      <Experiments
-        strategy={strategy}
-        scenario={scenario}
-        promoted={promoted}
-        capacity={capacity}
-        promote={promote}
-        openDrawer={openDrawer}
-        go={go}
-      />
-    );
+    return <Experiments {...props} scenario={scenario} />;
   }
 
   if (tab === "priorities") {

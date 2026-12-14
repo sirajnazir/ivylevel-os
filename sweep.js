@@ -111,6 +111,7 @@ async function checkAboveFold(browser, url) {
     assert.equal(await page.evaluate(() => window.scrollY), 0);
     const trail = await page.locator('[data-lifecycle-trail]').boundingBox();
     const attentionBox = await attention.boundingBox();
+    console.log('Overview layout in CSS pixels', { attentionBottom: attentionBox.y + attentionBox.height, trailTop: trail.y });
     assert.ok(attentionBox.y + attentionBox.height <= 704, 'Executive overview stays within 10% of the 640px budget');
     assert.ok(trail && trail.y >= 800, 'The lifecycle trail begins below the initial viewport');
   });
@@ -222,7 +223,53 @@ async function checkDrawers(browser, url) {
   });
 }
 
+async function checkDecisionPaths(browser, url) {
+  for (const viewport of [viewportSizes[1], viewportSizes[3]]) {
+    await withPage(browser, url, viewport, async (page) => {
+      const main = page.getByRole('main');
+      const dialog = page.getByRole('dialog');
+      const original = await main.innerText();
+      for (const [action, outcome] of [['Revise test', 'Revision requested'], ['Stop test', 'Stopped']]) {
+        await button(page, 'Review decision').click();
+        await expect(dialog).toContainText('4 of 5');
+        await dialog.locator('summary').click();
+        await expect(dialog).toContainText('SIM-POLISH-01');
+        await button(dialog, action).click();
+        await expect(page.locator('#SIM-DEC-01')).toBeFocused();
+        await button(page, 'Overview').click();
+        await expect(main.locator('.founder-call')).toContainText(outcome);
+        await button(page, snapshot).click();
+        await expect(main).not.toContainText('SIM-');
+        await expect(button(page, 'Review decision')).toHaveCount(0);
+        await button(page, scenario).click();
+        await button(page, 'Strategy').click();
+        await button(page, 'Priorities & capacity').click();
+        await expect(main.locator(scenarioLane)).not.toContainText('SIM-WORK-01');
+        await button(page, 'Reset scenario').click();
+        assert.equal(await main.innerText(), original);
+      }
+      await button(page, 'Data sources').click();
+      await expect(dialog).toContainText('No live feeds connected');
+      await button(dialog, 'Open build evidence').click();
+      await expect(page.locator('#project-evidence')).toBeFocused();
+      await button(page, 'See build evidence').click();
+      await expect(dialog).toContainText('f5f3774b');
+      await expect(dialog).toContainText('Independent live check');
+      await expect(dialog).toContainText('Founder acceptance');
+      await page.keyboard.press('Escape');
+      await button(page, 'Overview').click();
+      await button(page, 'Review decision').click();
+      await button(dialog, 'Promote experiment').click();
+      await expect(page.locator('#scenario-work')).toBeFocused();
+      await button(page, 'Follow the pilot').click();
+      await expect(page.locator('#linked-build')).toBeFocused();
+      await expect(main).toContainText('No pilot has been built or released');
+    });
+  }
+}
+
 async function checkIsolation(browser, url) {
+  await checkDecisionPaths(browser, url);
   await withPage(browser, url, viewportSizes[1], async (page) => {
     const main = page.getByRole('main');
     const seeds = page.locator(seedRows);
