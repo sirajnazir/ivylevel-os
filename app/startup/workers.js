@@ -1,3 +1,4 @@
+import { analyzeNotes } from "./research.js";
 import { dollars, percent, rules, score, screen, testPrototype } from "./rules.js";
 
 export const phases = [
@@ -9,7 +10,7 @@ export const phases = [
 // The team works on one business, never on the platform's code or its deployment.
 export const roles = {
   chief: ["Chief of Staff", "Turns your goal into a plan, assigns the work and brings decisions back to you.", "strategy"],
-  researcher: ["Researcher", "Turns your observations into a problem to investigate and a question to ask.", "search"],
+  researcher: ["Researcher", "Finds repeated phrases across your notes and prepares an interview question.", "search"],
   offer: ["Offer Designer", "Defines one offer, a test price and what the customer receives.", "product"],
   marketer: ["Marketer", "Drafts an interest page and a small test. Nothing is posted.", "signal"],
   safety: ["Safety Checker", "Flags risky promises and contact details. A clear check never gives permission to publish.", "shield"],
@@ -65,10 +66,15 @@ function needs(state, ...tasks) {
 
 // Input selection is explicit. A worker never receives authority to send, spend or deploy.
 export function inputs(state) {
+  if (state.step==="plan" && state.cycle>1) {
+    const prior=state.log.at(-1);
+    if (prior?.task!=="learn" || prior.cycle!==state.cycle-1) throw Error("The learning record is missing.");
+    return [prior];
+  }
   const upstream = {
     plan: [], research:["plan"], offer:["research"], ad:["offer"], safety:["ad","offer"],
     verdict:["approveTest","report"], build:["offer","ad","verdict","approveBuild"],
-    test:["build","offer","ad"], ops:["test","approveLaunch","build"], sales:["offer","ops"],
+    test:["build","approveBuild"], ops:["test","approveLaunch","build"], sales:["offer","ops"],
     support:["ops","offer"], growth:["support","sales","verdict"], review:["sales","support","growth"],
   };
   return needs(state, ...upstream[state.step]);
@@ -82,23 +88,35 @@ export function work(state, rows, line, now) {
     case "plan": {
       const focus = state.lesson || p.problem;
       return note(line || "Test one paid offer for " + p.audience + " before building it.",
-        [["Goal",p.goal],["This week",p.hours + " hours available"],["Spending ceiling",dollars(p.budget)],["First question",focus]],
+        [["Goal",p.goal],["This week",p.hours + " hours available"],["Spending ceiling",dollars(p.budget)],["First question",focus],
+          ...(a?.feedback ? [["Prior repeat buyers",a.feedback.returned+" of "+a.feedback.served+" served · "+(state.sample?"Practice figures":"Founder-reported")]] : [])],
         {focus, audience:p.audience});
     }
     case "research": {
-      const question = line || "When did you last run into this problem, and what did you try or pay for?";
-      return note(a.focus, [["Audience",a.audience],["Ask next",question],["Source",state.lesson ? "Founder’s learning from the previous cycle" : "Your brief · Hypothesis only"],["Independent demand evidence","Unknown"]],
-        {problem:a.focus, question});
+      const research=analyzeNotes(p.notes);
+      const topic=research.themes[0]?.phrase;
+      const question = line || (topic ? "Tell me about the last time “"+topic+"” came up. What did you try, and what did it cost?" :
+        "When did you last run into this problem, and what did you try or pay for?");
+      const findings=research.count ? [
+        ["Evidence reviewed",research.distinct+" distinct notes from "+research.count+" provided"],
+        ...(topic ? research.themes.map(t=>["Repeated phrase","“"+t.phrase+"” · Notes "+t.notes.join(", ")]) :
+          [["Repeated phrases","None found across distinct notes"]]),
+        ["Limit","Repeated words suggest a question. They do not establish willingness to pay."],
+        ...research.rows.map((text,i)=>["Note "+(i+1),text]),
+      ] : [];
+      return note(a.focus, [["Audience",a.audience],["Ask next",question],["Source",state.lesson ? "Your prior observation and original brief" : "Your brief · Hypothesis only"],["Independent demand evidence","Unknown"], ...findings],
+        {problem:a.focus, question, themes:research.themes});
     }
     case "offer": {
       const product = p.offer || "Starter session for " + p.audience;
       const delivery = line || (p.offer ? "One " + product + " with a written next step." : "One 30-minute session and a one-page action plan.");
       return note(product + " · " + dollars(p.price), [["Problem",a.problem],["Included",delivery],["Test price",dollars(p.price)],["Target cost per buyer","Below " + dollars(p.maxCost)]],
-        {product, price:p.price, delivery, problem:a.problem});
+        {product, price:p.price, delivery, problem:a.problem, topic:a.themes[0]?.phrase || null});
     }
     case "ad": {
       const headline = [a.product, "A first step for " + p.audience, "Inside the " + a.product][state.round];
-      const copy = line || [a.delivery + " We’re testing interest at " + dollars(a.price) + ". Would this help?",
+      const opener = a.topic ? "Is “"+a.topic+"” a recurring issue? " : "";
+      const copy = line || [opener + a.delivery + " We’re testing interest at " + dollars(a.price) + ". Would this help?",
         "Does this sound familiar? " + a.problem + " We’re testing " + a.product + " at " + dollars(a.price) + ".",
         "What you would get for " + dollars(a.price) + " — " + a.delivery + " Would you try it?"][state.round];
       return note(headline, [["Invitation draft",copy],["Channel",p.budget ? "Interest page · draft only" : "Unpaid interviews · draft only"],["Published","No"]], {headline,copy});
@@ -119,16 +137,17 @@ export function work(state, rows, line, now) {
       ],result);
     }
     case "build": {
+      const contract=rows[3].output.contract;
       const steps = ["Choose " + a.product + " at " + dollars(a.price) + ".", a.delivery,
         line || "Check that the customer received the agreed deliverable and record their feedback."];
-      const prototype = { product:a.product, price:a.price, copy:b.copy, headline:b.headline, steps, action:"Preview only" };
+      const prototype = { version:contract.version, product:a.product, price:a.price, copy:b.copy, headline:b.headline, steps, action:"Preview only" };
       return note("A private first version of " + a.product + " is ready.", [
-        ["Requirement",p.goal],["Scope",a.delivery],["Reason",c.summary],["Acceptance check",steps[2]],
+        ["Approved version",contract.version],["Requirement",p.goal],["Scope",a.delivery],["Reason",c.summary],["Acceptance check",steps[2]],
         ["Excluded","Public launch, payment collection and contact forms"],
       ],{prototype});
     }
     case "test": {
-      const result = testPrototype(a.prototype,b,c);
+      const result = testPrototype(a.prototype,b.contract,b.contract);
       return note(result.passed ? "The private prototype met every local check." : "The prototype needs revision.",
         result.checks.map(([name,pass]) => [name,pass ? "Passed" : "Blocked"]),result);
     }

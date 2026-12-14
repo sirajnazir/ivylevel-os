@@ -36,6 +36,13 @@ export function BriefForm({team, fresh, finish}) {
       <Field label="Who would pay?" name="audience" value={profile.audience} placeholder="Independent retailers" wide/>
       <Field label="What problem have you noticed?" name="problem" value={profile.problem} placeholder="Summarize one pain point" wide/>
       <Field label="Offer idea (optional)" name="offer" value={profile.offer} optional placeholder="Leave blank for a starter session" wide/>
+      <details className="wide so-notes" open={profile.notes ? true : undefined}>
+        <summary>Research notes (optional)</summary>
+        <label className="so-input">One anonymous observation per line
+          <textarea name="notes" defaultValue={profile.notes || ""} maxLength={4000} placeholder="Paste short, anonymous summaries. Leave out names, links and contact details."/>
+        </label>
+        <p className="so-hint">Up to 20 notes. The Researcher looks for repeated phrases and shows the original lines.</p>
+      </details>
       <Field label="Hours per week" name="hours" value={profile.hours} number min={1} max={168}/>
       <Field label="Test price ($)" name="price" value={profile.price} number min={1} max={100000}/>
       <Field label="Test budget ($)" name="budget" value={profile.budget} number min={0} max={100000}/>

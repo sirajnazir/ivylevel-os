@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Icon } from "../icons";
 import { roles, phases, jobs, last, thisTest, testPlan } from "./workers.js";
 import { statusOf, phaseOf } from "./coordinator.js";
-import { dollars, previewHTML } from "./rules.js";
+import { dollars, previewHTML, percent } from "./rules.js";
 import { PlanRules } from "./brief";
 
 export const phaseRoles = [
@@ -145,6 +145,9 @@ export function PlanView({team,open}) {
   const result=thisTest(state,"verdict");
   const test=thisTest(state,"approveTest");
   const artifact=last(state,"build");
+  const research=last(state,"research");
+  const prior=state.log.findLast(row=>row.task==="learn");
+  const repeat=prior?.output.feedback;
   const total=state.log.filter(row=>row.task==="report").reduce((map,row)=>map.set(row.cycle+"-"+row.round,row.output.report.spent),new Map());
   return <div className="so-stack">
     <div className="so-between"><div><h1>Business plan</h1><p>Your goal, the proof you need and the work behind it.</p></div>
@@ -160,6 +163,7 @@ export function PlanView({team,open}) {
           ["Offer",last(state,"offer")?.output.product || p.offer || "To be proposed"],
           ["Price",dollars(p.price)],["Time available",p.hours+" hours per week"],
         ]}/>
+        {research && <button className="so-text" onClick={()=>open("receipt",research.id)}>See research <Icon name="angle" size={16}/></button>}
         <p className="so-hint">{state.sample ? "Illustrative brief" : "Your input"} · {new Date(state.created).toLocaleString()}</p>
       </section>
       <section className="so-card so-stack">
@@ -168,8 +172,9 @@ export function PlanView({team,open}) {
         <p>{result?.output.reason || "No results recorded. Payment evidence comes from a test you report."}</p>
         <Facts items={[
           ["Cost per buyer",dollars(result?.output.cost)],["Total reported spend",total.size ? dollars([...total.values()].reduce((sum,n)=>sum+n,0)) : "Unknown"],
-          ["Test budget",dollars(test?.output.plan.budget ?? testPlan(state,Date.now()).budget)],["Repeat use","Unknown"],
+          ["Test budget",dollars(test?.output.plan.budget ?? testPlan(state,Date.now()).budget)],["Prior repeat use",repeat ? percent(repeat.returned/repeat.served)+" · "+repeat.returned+" of "+repeat.served+" served" : "Unknown"],
         ]}/>
+        {repeat && <button className="so-text" onClick={()=>open("receipt",prior.id)}>Cycle {prior.cycle} · {state.sample ? "Practice figures" : "Founder-reported"} <Icon name="angle" size={16}/></button>}
         {report && <p className="so-hint">{report.output.source} · {new Date(report.at).toLocaleString()}</p>}
         <button className="so-text" onClick={()=>open("rules")}>See decision rules <Icon name="angle" size={16}/></button>
       </section>
@@ -193,6 +198,16 @@ export function DecisionBody({team, act, open}) {
   const verdict=last(state,"verdict")?.output;
   const ad=last(state,"ad")?.output;
   const [lesson,setLesson]=useState("");
+  const [served,setServed]=useState("");
+  const [returned,setReturned]=useState("");
+  function nextCycle() {
+    const values={lesson};
+    if (served || returned) {
+      if (!served || !returned) { setError("Enter both customer counts or leave both blank."); return; }
+      Object.assign(values,{served:Number(served),returned:Number(returned)});
+    }
+    try { act("learn",values); } catch (e) { setError(e.message); }
+  }
   const [error,setError]=useState("");
   const stop=<button className="so-text" onClick={()=>act("stop")}>Stop this idea</button>;
   return <div className="so-stack">
@@ -207,7 +222,10 @@ export function DecisionBody({team, act, open}) {
     {["retryGate","buildGate","stopGate"].includes(step) && <>
       <h3>{verdict.reason}</h3><Facts items={verdict.facts}/>
       {step==="buildGate" && <>
-        <p>Approve a private prototype of {last(state,"offer").output.product}. The Tester checks the result. No release is authorized.</p>
+        <h4>Private build · Version {state.cycle}.{state.round+1}</h4>
+        <p>{last(state,"offer").output.summary}</p>
+        <p>{last(state,"offer").output.delivery}</p>
+        <p className="so-hint">The Tester checks the approved offer, copy, delivery steps, policy flags and absence of checkout or contact forms. No release is authorized.</p>
         <button className="so-main" onClick={()=>act("approveBuild")}>Approve build</button>
       </>}
       {step==="retryGate" && <button className="so-main" onClick={()=>act("retry")}>Revise the message</button>}
@@ -225,8 +243,16 @@ export function DecisionBody({team, act, open}) {
       <label className="so-input">Next problem or customer observation
         <textarea value={lesson} onChange={e=>setLesson(e.target.value)} maxLength={180} placeholder="Leave out personal details."/>
       </label>
+      <details className="so-notes">
+        <summary>Repeat customers (optional)</summary>
+        <div className="so-form">
+          <label>Customers served<input name="served" type="number" min={1} max={100000} value={served} onChange={e=>setServed(e.target.value)}/></label>
+          <label>Who returned<input name="returned" type="number" min={0} max={100000} value={returned} onChange={e=>setReturned(e.target.value)}/></label>
+        </div>
+        <p className="so-hint">{state.sample?"Practice figures":"Your unverified totals"} for the same group. Leave both blank if unknown.</p>
+      </details>
       {error && <p role="alert">{error}</p>}
-      <button className="so-main" onClick={()=>{try {act("learn",{lesson});} catch(e) {setError(e.message);}}}>Start the next discovery</button>
+      <button className="so-main" onClick={nextCycle}>Start the next discovery</button>
     </>}
     {step==="blocked" && <>
       <h3>Fix the flagged work first.</h3>

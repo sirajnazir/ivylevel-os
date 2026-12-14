@@ -85,11 +85,15 @@ export async function checkPractice(page) {
   await layout(page);
   await click(page,"Start next cycle");
   await dialog.locator("textarea").first().fill("People need a simpler follow-up.");
+  await dialog.locator("summary").click();
+  await dialog.locator('input[name="served"]').fill("4");
+  await dialog.locator('input[name="returned"]').fill("1");
   await click(dialog,"Start the next discovery");
   await expect(button(page,"Review test plan")).toBeEnabled();
   await click(page,"Plan");
   await expect(page.locator("main")).toContainText("People need a simpler follow-up.");
   await expect(page.locator("main")).toContainText("No results recorded");
+  await expect(page.locator("main")).toContainText("25% · 1 of 4 served");
   await click(page,"Settings");
   await click(dialog,"Reset to the example");
   await click(dialog,"Clear and restart");
@@ -101,7 +105,7 @@ export async function checkStartupServed(browser, url) {
     const page=await browser.newPage({viewport:{width,height:800}});
     const errors=[];
     page.setDefaultTimeout(6000);
-    page.on("pageerror",e=>errors.push(e.message));
+    page.on("pageerror",e=>{errors.push(e.message); console.error("Browser error",e.message);});
     page.on("request",r=>{
       if (r.method()!=="GET" || new URL(r.url()).origin!==new URL(url).origin) errors.push("Unexpected external or write request");
     });
@@ -116,6 +120,8 @@ export async function checkStartupServed(browser, url) {
         business:"Sample project",goal:"Help shops order the right amount",audience:"local retailers",
         problem:"Seasonal orders are hard to plan",offer:"Order planning review",
       })) await dialog.locator("input[name="+name+"]").fill(value);
+      await dialog.locator("summary").click();
+      await dialog.locator("textarea").fill("Seasonal orders come late\nSeasonal orders take weeks");
       await click(dialog,"Save brief");
       await expect(page.getByText("Private draft",{exact:true})).toBeVisible();
       await page.locator('[data-worker="chief"]').click();
@@ -129,6 +135,7 @@ export async function checkStartupServed(browser, url) {
       await click(page,"Continue work");
       await click(page,"Review test plan");
       await expect(dialog).toContainText("Order planning review");
+      await expect(dialog).toContainText("seasonal orders");
       await click(dialog,"Approve test plan");
       await click(page,"Record results");
       await expect(button(dialog,"Use example numbers")).toHaveCount(0);

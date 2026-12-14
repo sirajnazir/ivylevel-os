@@ -1,3 +1,4 @@
+import { readNotes } from "./research.js";
 import { integer, screen, dollars, percent } from "./rules.js";
 import { jobs, inputs, work, nextAfter, last, persona, testPlan } from "./workers.js";
 
@@ -22,6 +23,7 @@ export function validateProfile(profile) {
     if (screen(value).some(flag => flag.includes("contact"))) throw Error("Keep contact details and links out of your brief.");
     result[key] = value;
   }
+  result.notes = readNotes(profile.notes).join("\n");
   result.hours = integer(profile.hours,1,168);
   result.price = integer(profile.price,1);
   result.budget = integer(profile.budget);
@@ -128,7 +130,13 @@ export function decide(state, action, payload = {}, revision = state.revision, a
     return event("Revise the invitation","Keep the offer and change the message. Unused budget carries forward.","ad",{}, {round:state.round+1});
   }
   if (action === "approveBuild" && state.step === "buildGate") {
-    return event("Build approved","Prepare a private prototype only.","build");
+    const offer=last(state,"offer"), ad=last(state,"ad"), verdict=last(state,"verdict");
+    const version=state.cycle+"."+(state.round+1);
+    const contract={ version, product:offer.output.product, price:offer.output.price, delivery:offer.output.delivery,
+      headline:ad.output.headline, copy:ad.output.copy, evidence:[offer.id,ad.id,verdict.id] };
+    return event("Build approved","Prepare a private prototype only.","build",{contract,
+      facts:[["Build version",version],["Product",contract.product],["Delivery",contract.delivery],
+        ["Price",dollars(contract.price)],["Required checks","Offer, copy, delivery, no checkout or contact form, safe claims"]]});
   }
   if (action === "approveLaunch" && state.step === "launchGate" && last(state,"test")?.output.passed) {
     return event("Practice launch approved","Prepare delivery and follow-up drafts. No release or message was sent.","ops");
@@ -136,7 +144,13 @@ export function decide(state, action, payload = {}, revision = state.revision, a
   if (action === "learn" && state.step === "learn") {
     const lesson=payload.lesson?.trim();
     if (!lesson || lesson.length>180 || screen(lesson).some(flag=>flag.includes("contact"))) throw Error("Add one short observation without contact details.");
-    return event("Next discovery question",lesson,"plan",{}, {cycle:state.cycle+1,round:0,lesson});
+    const measured = payload.served != null || payload.returned != null;
+    const feedback = measured ? {
+      served:integer(payload.served,1), returned:integer(payload.returned,0,payload.served),
+    } : null;
+    const facts=measured ? [["Customers served",feedback.served],["Came back",feedback.returned],
+      ["Repeat use",percent(feedback.returned/feedback.served)],["Source",state.sample ? "Practice figures" : "Founder-reported · Unverified"]] : [["Repeat use","Unknown"]];
+    return event("Next discovery question",lesson,"plan",{feedback,facts}, {cycle:state.cycle+1,round:0,lesson});
   }
   throw Error("This decision is not available at the current step.");
 }

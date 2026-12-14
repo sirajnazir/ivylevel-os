@@ -37,10 +37,10 @@ function nextAction(team) {
       "Run your test independently, then record aggregate results. The Numbers Keeper will check the evidence.","Record results","report"],
     buildGate:["Is it time to build?", (sample ? "The practice result" : "Your reported result") + " met the test rules. You decide whether the Builder should create a private prototype.","Review build decision","decision"],
     retryGate:["Try a different message?", "The test is inconclusive. The Marketer can try a new angle within the remaining budget.","Review the result","decision"],
-    stopGate:["This test missed the mark.",last(state,"verdict").output.reason,"Review the result","decision"],
+    stopGate:["This test missed the mark.",last(state,"verdict")?.output.reason,"Review the result","decision"],
     launchGate:["Your prototype is ready.", "The Tester checked the private page. Inspect the work before moving to a practice launch.","Review prototype","decision"],
     learn:["What should your team test next?", "Your operations and support drafts are ready. Feed one observation back into discovery.","Start next cycle","decision"],
-    blocked:["The team found a concern.",state.log.at(-1).output.summary + " No action was taken outside this workspace.","Review the issue","decision"],
+    blocked:["The team found a concern.",state.log.at(-1)?.output.summary + " No action was taken outside this workspace.","Review the issue","decision"],
     stopped:["This idea is on hold.","The team has stopped. Your records are available in Plan until you replace this brief.","Try a new idea","new"],
   })[step] || ["Your brief needs review.",profile.goal,"Review brief","brief"];
 }

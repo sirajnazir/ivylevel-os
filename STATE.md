@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 18:24 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
+**Updated 2026-12-13 18:29 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
 
 ## Mission
 Help one founder run a business from strategy to outcome with a team of agents. Within 60 seconds the founder should see the current phase, the work produced and the one decision that needs them.
@@ -13,15 +13,15 @@ The founder’s Startup OS v0.1 revision consolidates the business into Discover
 | Milestone | Builder evidence |
 | --- | --- |
 | 1. Route business work | [Coordinator](app/startup/coordinator.js) and [workers](app/startup/workers.js) · Example run produced 17 records across 11 roles and four founder actions, then accepted a new observation. |
-| 2. Protect decisions | [Fixed rules](app/startup/rules.js) · Practice 6 payments in 600 visits cleared the confidence threshold at 86.7%. Low demand, overspending, unsupported claims and duplicate decisions are covered by tests. |
+| 2. Protect decisions | [Fixed rules](app/startup/rules.js) · Practice 6 payments in 600 visits cleared the confidence threshold at 86.7%. Low demand, overspending, unsupported claims, version mismatches and duplicate decisions are covered by tests. |
 | 3. Simplify the workspace | [Founder app](app/startup/startup.jsx) · Today, Plan, Team and Decisions at `/startup`. Platform contributors moved under Execution in the separate company view at `/`. |
 | 4. Save work and isolate drafting | [Local state](app/startup/use-team.jsx) and [optional device model](app/startup/device.js) · Tested save format and model interface with a stub. No real model run is claimed. |
-| 5. Build and test | `npm run build` generated both routes. `npm run preview:offline` built two independent HTML files. `node --test tests/*.test.js` passed 9/9. [Browser coverage](tests/startup-browser.mjs) runs in CI. |
+| 5. Build and test | `npm run build` generated both routes. `npm run preview:offline` built two independent HTML files. `node --test tests/*.test.js` passed 11/11. [Browser coverage](tests/startup-browser.mjs) runs in CI. |
 
 ## Current work and next gates
-- **In review** · IVY-5 [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3). Keep the business workflow and the recorded company case isolated.
+- **In review** · IVY-5 [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3). The [first browser pass](https://github.com/sirajnazir/ivylevel-os/actions/runs/49198201993) exposed a premature demand lookup before test approval. Corrected the lookup and extended coverage to research and repeat use. The latest automation links above track the rerun.
 - **Next, in order** · Founder reviews the simplified workflow and owns merge. Bidu / Muse independently checks the merged build live. Founder acceptance and release are separate and pending.
-- **Limits** · Rules and templates work locally. Model availability on the founder’s device is unknown. Research uses supplied observations only. No live research feed, checkout, publishing, spending or customer messages. These integrations require separate setup and founder authorization.
+- **Limits** · Rules and templates work locally. Browser model availability is unknown. Research compares anonymous notes from the brief, excluding duplicate text. The next cycle can use founder-reported repeat buyers. No live research feed, checkout, publishing, spending or customer messages. These integrations require separate setup and founder authorization.
 - **Outcome** · Live verification, comprehension within 60 seconds, paid demand and repeat use are unknown. The practice example supplies no customer evidence.
 
 ## Locked Decisions (Do Not Re-Litigate Without Siraj)

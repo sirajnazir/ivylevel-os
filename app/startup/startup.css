@@ -213,3 +213,8 @@
   .so-form { grid-template-columns:minmax(0,1fr) }
   .so-form .wide { grid-column:1 }
 }
+
+.so-notes { border-block:1px solid var(--fine); padding-block:3px }
+.so-notes summary { padding:10px 0; font-size:15px; font-weight:610; color:var(--claret) }
+.so-notes .so-input { display:block }
+.so-notes .so-hint { margin:8px 0 13px }

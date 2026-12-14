@@ -41,7 +41,7 @@ try {
     const page=await browser.newPage({viewport:{width,height:800},offline:true});
     page.setDefaultTimeout(6000);
     const errors=[];
-    page.on("pageerror",error=>errors.push(error.message));
+    page.on("pageerror",e=>{errors.push(e.message); console.error("Browser error",e.message);});
     page.on("request",request=>{if (!request.url().startsWith("blob:")) errors.push("Network request");});
     await page.setContent(startup);
     await checkPractice(page);

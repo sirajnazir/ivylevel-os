@@ -63,9 +63,9 @@ export function screen(text) {
 
 export function testPrototype(build, offer, checkedDraft) {
   const checks = [
-    ["Offer and price match the approved version", build.product === offer.product && build.price === offer.price],
+    ["Offer and price match the approved version", build.product === offer.product && build.price === offer.price && (!offer.version || build.version === offer.version)],
     ["The preview uses the reviewed copy", build.copy === checkedDraft.copy && build.headline === checkedDraft.headline],
-    ["The page includes a delivery step", Boolean(build.steps?.length && build.steps.every(item => item.trim()))],
+    ["The page includes a delivery step", Boolean(build.steps?.length === 3 && build.steps[1] === offer.delivery && build.steps.every(item => item.trim()))],
     ["No payment or contact form", build.action === "Preview only"],
     ["Copy passed the local policy rules", screen(JSON.stringify(build)).length === 0],
   ];

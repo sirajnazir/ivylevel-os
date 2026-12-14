@@ -191,3 +191,33 @@ test("mock device model has separate role sessions and passes its outputs throug
   await assert.rejects(deviceDraft({},undefined,{}),/unavailable/);
   await assert.rejects(runJob(createBusiness(),async()=>""),/empty/);
 });
+
+test("Researcher finds common phrases, deduplicates observations and preserves note references", async()=>{
+  const notes = ["Seasonal orders come late", "Tracking seasonal orders takes hours", "Seasonal orders come late!"].join("\n");
+  const s=await run(createBusiness({...example,notes},false));
+  assert.equal(s.step,"testGate");
+  const research=last(s,"research").output;
+  assert.deepEqual(research.themes[0],{phrase:"seasonal orders",notes:[1,2]});
+  assert.match(research.question,/seasonal orders/);
+  assert.match(last(s,"ad").output.copy,/seasonal orders/);
+  assert.equal(last(s,"report"),undefined);
+  assert.throws(()=>createBusiness({...example,notes:"8".repeat(10)}),/contact/);
+  assert.throws(()=>createBusiness({...example,notes:"x\n".repeat(21)}),/20 short/);
+});
+
+test("delivery matches the exact approved version and subsequent repeat evidence has a traceable source",async()=>{
+  const approved=await report(await run(createBusiness()));
+  const built=await run(decide(approved,"approveBuild"));
+  const contract=last(built,"approveBuild").output.contract;
+  const proto=last(built,"build").output.prototype;
+  assert.equal(contract.version,proto.version);
+  assert.equal(testPrototype({...proto,version:"other"},contract,contract).passed,false);
+  assert.equal(testPrototype({...proto,steps:["one","mismatch","three"]},contract,contract).passed,false);
+  const s=await run(decide(built,"approveLaunch"));
+  assert.throws(()=>decide(s,"learn",{lesson:"Follow-up",served:2,returned:3}));
+  const learned=decide(s,"learn",{lesson:"Follow-up",served:8,returned:3});
+  const next=await run(learned);
+  assert.deepEqual(last(next,"plan").from,[learned.log.at(-1).id]);
+  assert.match(last(next,"plan").output.facts.at(-1)[1],/3 of 8/);
+  assert.equal(thisTest(next,"report"),null);
+});
