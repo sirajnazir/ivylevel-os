@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { RoleGuide } from "./founder";
 import { Icon } from "./icons";
 import { SourceLink } from "./evidence";
 import { agentStatus, readAgentStatus, requestAgentJob } from "./agent-runtime";
@@ -84,7 +83,7 @@ export function AgentLink({ data, go }) {
   return (
     <button className="agent-link" onClick={() => go("execution", "agents", "agent-roster")}>
       <Icon name="ai" size={17}/>
-      {data.recordedOn ? "Recorded roles" : "Agents · " + agents.length}
+      {data.recordedOn ? "Recorded roles" : "Build roles · " + agents.length}
       <Icon name="arrow" size={15}/>
     </button>
   );
@@ -97,7 +96,7 @@ export function AgentSummary({ data, go, gatewayEnabled, localChecks = {} }) {
     <section className="surface team-summary" aria-labelledby="team-summary-title">
       <div className="roster-header">
         <div className="section-intro">
-          <h2 id="team-summary-title">Agent team</h2>
+          <h2 id="team-summary-title">Platform contributors</h2>
           <p>{gatewayEnabled ? "Open a role to check live activity." : "Live status unknown · No agent feed connected"}
             {count > 0 && " · Local checks run " + count + " of " + agents.length}</p>
         </div>
@@ -209,8 +208,8 @@ function Roster(props) {
     <section className="roster" aria-labelledby="agent-roster">
       <header className="roster-header">
         <div>
-          <h2 id="agent-roster" tabIndex={-1}>Agent team</h2>
-          <p>Choose an agent to see its role, limits and work.</p>
+          <h2 id="agent-roster" tabIndex={-1}>Platform contributors</h2>
+          <p>These contributors build and review Ivylevel OS. Business work lives in Startup OS.</p>
         </div>
         <button className="button primary" onClick={() => check(agents)}>
           <Icon name="flask" size={17}/> Run all local checks
@@ -221,7 +220,6 @@ function Roster(props) {
           <><strong>Live status unknown</strong> · PLACEHOLDER · No agent feed or live runner connected.</>}</div>
         {gatewayEnabled && <button className="button secondary" disabled={busy} onClick={refresh}>Refresh status</button>}
       </div>
-      <RoleGuide go={go} target={props.target} agents={agents}/>
       <div className="surface agent-list">
         {agents.map(agent => {
           const open = selected === agent.id;

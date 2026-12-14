@@ -1,3 +1,4 @@
+import { checkStartupServed } from "./tests/startup-browser.mjs";
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -18,7 +19,7 @@ const snapshot = 'Recorded snapshot';
 const workspaces = [
   ['Overview', []],
   ['Strategy', ['Company roadmap', 'Ideas & experiments', 'Priorities & capacity']],
-  ['Execution', ['Run', 'Build', 'Agents', 'Journey map']],
+  ['Execution', ['Run', 'Build', 'Contributors', 'Journey map']],
   [/^Decisions(?: & Learning)?$/, ['For judgment', 'Decisions and why', 'Design choices', 'What changed']],
 ];
 const controls = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=switch]';
@@ -306,12 +307,12 @@ async function checkPlanAndAgents(browser, url) {
       await expect(dialog.locator('li button')).toHaveCount(8);
       await expect(dialog).toContainText('5 of 8 · Decide');
       await button(dialog, 'Explore ideas').click();
-      await button(dialog, 'Researcher').click();
-      await expect(page.locator('#job-research')).toBeFocused();
-      await expect(main.locator('.role-options button:visible')).toHaveCount(11);
-      await expect(main.locator('.role-info')).toContainText('PLACEHOLDER');
+      await button(dialog, 'Open the idea map').click();
+      await expect(page.locator('#idea-map')).toBeFocused();
       await layout();
-      await button(page, 'Related work · Grok').click();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await page.locator('.team-summary').getByRole('button', { name: /Grok/ }).click();
       await expect(page.locator('#agent-grok')).toBeFocused();
       await expect(page.locator('#agent-grok')).toHaveAttribute('aria-expanded', 'true');
       await button(page, 'Overview').click();
@@ -350,11 +351,17 @@ async function checkPlanAndAgents(browser, url) {
       await expect(page.locator('#roadmap-evidence-review')).toBeFocused();
       await expect(page.locator('#roadmap-evidence-review')).toHaveAttribute('aria-expanded','true');
       await button(page, 'Overview').click();
+      await expect(page.locator('.team-summary')).toHaveCount(0);
+      await expect(page.getByRole('link',{name:'Startup OS'})).toHaveAttribute('href','/startup');
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
       await page.locator('.team-summary').getByRole('button', { name: /Gemini/ }).click();
       await expect(page.locator('#agent-gemini')).toBeFocused();
       await expect(page.locator('#agent-gemini')).toHaveAttribute('aria-expanded','true');
       await button(page, 'Overview').click();
-      await button(page, 'Agents · 6').click();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await button(page, 'Build roles · 6').click();
       await expect(page.locator('#agent-roster')).toBeFocused();
       await expect(main.locator('[data-agent]')).toHaveCount(6);
       for (const row of await main.locator('[data-agent]').all()) {
@@ -371,7 +378,7 @@ async function checkPlanAndAgents(browser, url) {
       await layout();
       await button(page, snapshot).click();
       await button(page, 'Execution').click();
-      await button(page, 'Agents').click();
+      await button(page, 'Contributors').click();
       await expect(main).toContainText('Recorded roles');
       await expect(main).not.toContainText('SIM-');
       await expect(button(page, 'Run all local checks')).toHaveCount(0);
@@ -394,16 +401,19 @@ async function checkPlanAndAgents(browser, url) {
       await button(page, 'Run all local checks').click();
       await expect(page.locator('[data-agent="claude-code"] .agent-receipt')).toContainText('replaces dashboard polish');
       await button(page, 'Reset scenario').click();
-      await button(page, 'Agents · 6').click();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await button(page, 'Build roles · 6').click();
       await expect(page.locator('.agent-receipt')).toHaveCount(0);
       assert.deepEqual(requests, [], 'Public mode must never contact a runner');
     });
   }
-  console.log('PASS eight stages, idea map, 11 roles, hierarchy, return path, six agent checks, disconnected status and reset at 1280 and 320');
+  console.log('PASS eight stages, idea map, contributor separation, hierarchy, return path, six agent checks, disconnected status and reset at 1280 and 320');
 }
 
 async function checkIsolation(browser, url) {
   await checkPlanAndAgents(browser, url);
+  await checkStartupServed(browser, url);
   await checkDecisionPaths(browser, url);
   await withPage(browser, url, viewportSizes[1], async (page) => {
     const main = page.getByRole('main');

@@ -3,32 +3,9 @@
 import { useState } from "react";
 import { Icon } from "./icons";
 
-// A job in the startup playbook is different from a deployed agent.
-// The optional IDs link to related project responsibilities. They grant no new authority.
-const roles = {
-  lead: ["Chief of Staff", "Turn the goal into a short plan and bring the founder one decision at a time."],
-  research: ["Researcher", "Find customer problems, cite the evidence and suggest a small test.", ["grok"]],
-  offer: ["Offer Designer", "Define who the offer serves, what they get and which price to test."],
-  marketing: ["Marketer", "Draft a demand test. Get approval before publication or spend."],
-  sales: ["Sales Helper", "Draft follow-ups for people who have opted in."],
-  numbers: ["Numbers Keeper", "Compare results against rules set before the test. Leave missing data unknown."],
-  builder: ["Builder", "Turn an approved spec into a change with automated checks.", ["claude-code", "codex"]],
-  tester: ["Tester", "Review the change independently and return the evidence to the founder.", ["bidu"]],
-  ops: ["Ops Manager", "Track what was promised and flag missed handoffs."],
-  support: ["Support Rep", "Use approved answers and escalate sensitive questions."],
-  safety: ["Safety Checker", "Flag unsupported claims before any public communication."],
-};
-
-const stages = [
-  ["Meet your team", ["lead"]],
-  ["Explore ideas", ["research"]],
-  ["Shape the offer", ["offer"]],
-  ["Test it", ["marketing", "safety"]],
-  ["Decide", ["numbers"]],
-  ["Build it", ["builder", "tester"]],
-  ["Launch", ["safety"]],
-  ["Run and grow", ["ops", "support", "sales", "marketing"]],
-];
+// Historical company scenario. The operating team has its own workspace at /startup.
+const stages = ["Meet your team", "Explore ideas", "Shape the offer", "Test it",
+  "Decide", "Build it", "Launch", "Run and grow"];
 
 function currentStage(verdict) {
   return { promote: 5, retry: 3, stop: 1 }[verdict] ?? 4;
@@ -39,7 +16,7 @@ function stageEvidence({ data, plan, verdict }) {
   const { promotion } = data.strategy;
   return [
     [plan.focus.title, "Choose the outcome and check who can help. The founder keeps authority over scope, spending and release.",
-      ["See the team", "execution", "agents", "agent-roster"]],
+      ["See the company objective", "strategy", "roadmap", plan.focus.id]],
     ["A reviewer can mistake an outline for a finished draft.", "The student needs a clear next step. Compare the two ideas for closing the evidence gap.",
       ["Open the idea map", "strategy", "experiments", "idea-map"]],
     ["Make missing proof visible before a milestone closes.", "This is a product idea. Price, demand and willingness to pay are unknown.",
@@ -64,12 +41,12 @@ export function FounderJourney(props) {
   const current = currentStage(props.verdict);
   const [selected, setSelected] = useState(current);
   const [headline, detail, [label, ...destination]] = stageEvidence(props)[selected];
-  const [name, jobs] = stages[selected];
+  const name = stages[selected];
   return (
     <div className="founder-journey">
-      <p className="eyebrow">Current step · {current + 1} of {stages.length} · {stages[current][0]}</p>
+      <p className="eyebrow">Current step · {current + 1} of {stages.length} · {stages[current]}</p>
       <ol>
-        {stages.map(([title], index) => (
+        {stages.map((title, index) => (
           <li key={title}>
             <button aria-label={title} aria-pressed={index === selected} aria-current={index === current ? "step" : undefined}
               onClick={() => setSelected(index)}>
@@ -84,51 +61,8 @@ export function FounderJourney(props) {
         <p>{detail}</p>
         <button className="button primary" onClick={() => props.go(...destination)}>{label} <Icon name="arrow" size={16}/></button>
       </div>
-      <p className="eyebrow">Suggested roles</p>
-      <div className="item-actions">
-        {jobs.map(id => <button className="roadmap-link" key={id} onClick={() => props.go("execution", "agents", "job-" + id)}>
-          {roles[id][0]} <Icon name="diagonal" size={14}/>
-        </button>)}
-      </div>
       <p className="evidence-source">Startup OS v0.1 · Dec 13, 2026. Position follows the example decision. Earlier steps may still lack evidence.</p>
     </div>
-  );
-}
-
-export function RoleGuide({ go, target, agents }) {
-  const id = Object.keys(roles).find(key => "job-" + key === target);
-  const [expanded, setExpanded] = useState(Boolean(id || target === "startup-roles"));
-  const [selected, setSelected] = useState(id || "lead");
-  const [name, description, related = []] = roles[selected];
-  return (
-    <section className="role-guide surface">
-      <button className="guide-toggle" id="startup-roles" aria-expanded={expanded} aria-controls="role-list"
-        onClick={() => setExpanded(!expanded)}>
-        <span>Startup roles · {Object.keys(roles).length}</span>
-        <span>Who does what at each stage</span>
-        <Icon name={expanded ? "down" : "angle"} size={18}/>
-      </button>
-      <div id="role-list" hidden={!expanded}>
-        <div className="role-options">
-          {Object.entries(roles).map(([key, [label]]) => (
-            <button key={key} id={"job-" + key} aria-pressed={selected === key}
-              onClick={() => setSelected(key)}>{label}</button>
-          ))}
-        </div>
-        <div className="role-info" aria-live="polite">
-          <span className="eyebrow">{stages.filter(([,jobs]) => jobs.includes(selected)).map(([stage]) => stage).join(" · ")}</span>
-          <h3>{name}</h3>
-          <p>{description}</p>
-          <p className="evidence-source">PLACEHOLDER · Proposed role. No separate worker or live run is recorded.</p>
-          {related.map(agent => (
-            <button className="roadmap-link" key={agent} onClick={() => go("execution", "agents", "agent-" + agent)}>
-              Related work · {agents.find(item => item.id === agent).name} <Icon name="arrow" size={16}/>
-            </button>
-          ))}
-        </div>
-        <p className="evidence-source">Startup OS v0.1 · Dec 13, 2026. These are responsibilities. Assigned project agents appear below.</p>
-      </div>
-    </section>
   );
 }
 

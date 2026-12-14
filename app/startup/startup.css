@@ -1,0 +1,215 @@
+.startup {
+  --claret:#591432;
+  --warm:#a03a13;
+  --pearl:#fcfbf8;
+  --fine:#e8e3dc;
+  --shade:#69646a;
+  --black:#241e26;
+  min-height:100dvh;
+  background:var(--pearl);
+  color:var(--black);
+  font-size:16px;
+  line-height:1.48;
+  overflow-wrap:anywhere;
+}
+.startup button { min-height:44px; min-width:44px; font-size:15px; font-weight:600; line-height:1.35 }
+.startup button:disabled { opacity:.57; cursor:default }
+.startup button:focus-visible, .startup input:focus-visible, .startup textarea:focus-visible { outline:3px solid #915366; outline-offset:2px }
+.so-frame { width:min(1120px,calc(100% - 80px)); margin-inline:auto }
+.startup main:focus { outline:none }
+.so-header { border-bottom:1px solid var(--fine); background:white }
+.so-header .so-frame,.so-between,.so-business,.so-foot { display:flex; align-items:center; justify-content:space-between; gap:16px }
+.so-header .so-frame { height:72px; position:relative }
+.so-logo,.so-nav,.so-nav button,.so-controls,.so-pause,.so-icon,.so-main,.so-outline,.so-text,.so-business div,.so-business span,.so-business button,
+.so-kicker,.so-actions,.so-limits,.so-limits span,.so-person,.so-check,.so-chips { display:flex; align-items:center; gap:8px }
+.startup .so-logo { font-size:22px; font-weight:760; letter-spacing:-.055em; color:var(--claret); white-space:nowrap }
+.so-logo svg { width:32px; height:34px }
+.so-nav { gap:14px; height:100% }
+.so-nav button { height:100%; padding:0 9px; position:relative; color:var(--shade); white-space:nowrap }
+.so-nav button[aria-current], .so-nav button:hover { color:var(--claret) }
+.so-nav button[aria-current]::after { content:""; position:absolute; bottom:-1px; height:3px; left:6px; right:6px; background:var(--claret); border-radius:3px 3px 0 0 }
+.so-nav i { border-radius:50%; width:7px; height:7px; background:#ed6028; position:absolute; right:-2px; top:30% }
+.so-icon,.so-pause { justify-content:center; color:var(--shade); border-radius:10px }
+.startup .so-pause { font-size:14px; white-space:nowrap; padding-inline:10px }
+.so-icon:hover,.so-pause:hover { background:var(--pearl); color:var(--claret) }
+.so-business { padding-block:15px 11px; flex-wrap:wrap; gap:4px 12px }
+.so-business div { gap:13px; flex-wrap:wrap; row-gap:4px; min-width:0 }
+.so-business strong { font-size:21px; font-weight:680; letter-spacing:-.035em; line-height:1.16 }
+.so-business span { font-size:14px; font-weight:570; color:#7a4a20; background:#fbefd9; border:1px solid #f2e1c0; border-radius:7px; padding:3px 9px; gap:6px }
+.startup .so-business button,.startup .so-text { font-size:14px; font-weight:640; color:var(--claret); gap:6px }
+.so-text:hover,.so-business button:hover { text-decoration:underline; text-underline-offset:4px }
+.so-path { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--fine); background:white; border-radius:16px; margin-bottom:18px; padding:5px; gap:6px }
+.so-path button { display:flex; text-align:left; align-items:center; gap:13px; color:var(--shade); padding:12px 18px; border-radius:12px; transition:background .18s }
+.so-path button:hover { background:#f8f5f3 }
+.so-path button[aria-current] { color:var(--claret); background:#f6eef1 }
+.so-path button>svg { margin-left:auto; opacity:.5 }
+.so-path strong { font-size:17px; display:block; letter-spacing:-.02em; font-weight:680 }
+.so-path small,.so-members small,.so-activity small { color:var(--shade); display:block; font-size:14px; font-weight:460; margin-top:2px }
+.so-number { display:grid; place-items:center; border-radius:50%; width:33px; height:33px; flex:none; color:var(--shade); background:#f4f2ef; font-size:15px; font-weight:710 }
+.so-path [aria-current] .so-number { background:var(--claret); color:white }
+.so-path .past .so-number { color:var(--claret); background:#f2e8ed }
+.so-hero { border-radius:22px; isolation:isolate; position:relative; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); align-items:center; overflow:hidden; background:linear-gradient(112deg,#fff2e3 14%,#ffedda 61%,#ffe6ce); border:1px solid #f0dac5; margin-bottom:18px; min-height:294px }
+.so-lede { padding:31px 0 30px 38px; z-index:1 }
+.journey-art { width:100%; max-height:315px; height:auto; padding:0 17px 0 0 }
+.startup h1,.startup h2,.startup h3,.startup h4 { font-weight:680; letter-spacing:-.032em; text-wrap:balance; line-height:1.2; color:var(--black) }
+.startup h1 { font-size:35px; letter-spacing:-.048em }
+.startup .so-hero h1 { font-family:Georgia,"Times New Roman",serif; font-size:clamp(33px,3.5vw,46px); line-height:1.07; font-weight:500; color:#3b1524; letter-spacing:-.042em; margin-block:11px 13px; max-width:26ch }
+.startup h2 { font-size:20px }
+.startup h3 { font-size:22px }
+.startup h4 { font-size:17px }
+.so-lede>p:not(.so-kicker) { color:#624e48; font-size:16px; max-width:55ch; line-height:1.5 }
+.so-kicker { color:var(--warm); font-size:14px; font-weight:680 }
+.so-actions { margin-top:22px; gap:23px; flex-wrap:wrap; row-gap:0 }
+.so-main,.so-outline { border-radius:11px; padding:11px 18px; justify-content:center; min-height:46px; gap:11px }
+.so-main { background:var(--claret); color:white; box-shadow:0 2px 4px #5925371c }
+.so-main:hover:not(:disabled) { background:#37071e; box-shadow:0 4px 9px #59253724 }
+.so-main svg { stroke-width:2 }
+.so-outline { border:1px solid #ded7d3; background:white; color:var(--claret) }
+.so-outline:hover:not(:disabled) { background:#faf4f6 }
+.so-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; width:100% }
+.so-split>* { min-width:0 }
+.so-card { background:white; border:1px solid var(--fine); border-radius:18px; padding:21px 24px; box-shadow:0 1px 3px #24162003 }
+.so-overview .so-card { padding-top:12px; padding-bottom:12px }
+.so-overview .so-between { margin-bottom:4px }
+.so-card .so-between { gap:5px }
+.so-members,.so-activity { list-style:none; margin:0; padding:0; width:100% }
+.so-members li+li,.so-activity li+li { border-top:1px solid #efebe7 }
+.so-members li button,.so-activity li button { display:flex; align-items:center; gap:14px; width:100%; padding:14px 3px; text-align:left; border-radius:9px }
+.so-members li button:hover,.so-activity li button:hover { background:#fcf8f5 }
+.so-members li button>svg,.so-activity li button>svg,.so-line>svg { color:#8c8389; margin-left:auto }
+.so-avatar { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:13px; background:#eee8f5; color:#685095 }
+.so-avatar.av-researcher,.so-avatar.av-numbers { color:#28685d; background:#e1f1ec }
+.so-avatar.av-marketer,.so-avatar.av-tester,.so-avatar.av-ops { color:#386897; background:#e5f0f8 }
+.so-avatar.av-offer,.so-avatar.av-builder,.so-avatar.av-sales { color:#9e491c; background:#ffead9 }
+.so-avatar.av-chief,.so-avatar.av-founder { color:var(--claret); background:#f6e7ef }
+.so-members.compact li button { padding-block:8px }
+.compact .so-avatar { height:33px; width:33px; border-radius:11px }
+.so-members strong,.so-activity strong { font-weight:620; letter-spacing:-.012em }
+.so-members .worker-state { margin-left:auto }
+.so-members li button>svg { margin-left:0 }
+.worker-state { display:inline-block; color:var(--shade); font-size:14px; font-weight:530; white-space:nowrap; padding:4px 9px; border-radius:8px; background:#f6f4f1 }
+.worker-state[data-status="Ready"],.worker-state[data-status="Work ready"] { color:var(--claret); background:#f6eef1 }
+.worker-state[data-status="Working"] { color:#254c94; background:#eaf2ff }
+.worker-state[data-status="Flagged"] { color:#903a16; background:#ffebdc }
+.brief-goal { font: 25px/1.25 Georgia,serif; color:#462133; letter-spacing:-.025em; margin:16px 0 9px; max-width:32ch }
+.so-hint,.so-foot,.so-between p,.so-inset p,.test-rules p { color:var(--shade); font-size:14px }
+.so-between p { margin-top:6px; font-size:16px }
+.so-limits { flex-wrap:wrap; gap:9px 22px; padding-block:17px 7px; margin-top:20px; border-top:1px solid var(--fine); font-weight:550; font-size:14px }
+.so-limits svg { color:var(--warm) }
+.so-foot { flex-wrap:wrap; padding-block:12px 30px; gap:4px 20px }
+.startup .so-foot button { font-weight:520; color:var(--shade) }
+.so-stack { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:16px; width:100%; min-width:0 }
+.so-stack>.so-main,.so-stack>.so-outline,.so-stack>.so-text { justify-self:start }
+.so-between { flex-wrap:wrap; gap:8px 20px }
+.so-chips { flex-wrap:wrap; gap:5px }
+.so-chips button { font-size:14px; border-radius:10px; padding:8px 15px; color:var(--shade) }
+.so-chips button[aria-pressed=true] { background:#f2e7eb; color:var(--claret) }
+.so-chips button:hover { color:var(--claret) }
+.so-line { display:grid; align-items:center; grid-template-columns:minmax(140px,1fr) 4fr auto; gap:10px; padding:11px 0; border-top:1px solid var(--fine); text-align:left }
+.so-line strong { color:var(--claret) }
+.so-line span { color:var(--shade); font-weight:480 }
+.so-drawer { width:100% }
+.so-drawer .so-stack>.so-main,.so-drawer .so-stack>.so-outline,.so-drawer .so-stack>.so-text { justify-content:center; justify-self:stretch }
+.so-drawer .so-stack>.so-text { justify-self:center }
+.so-drawer .so-inset button { width:100%; margin-top:14px }
+.so-person { flex-wrap:wrap }
+.so-person .worker-state { margin-left:auto }
+.so-inset,.test-rules,.so-prototype { border-radius:13px; padding:18px; background:#f8f5f2; display:grid; gap:10px; grid-template-columns:minmax(0,1fr) }
+.so-prototype { background:#fff3e5; border:1px solid #eedac2 }
+.test-rules ul,.so-prototype ol { list-style:disc; padding-left:1.2em; font-size:15px }
+.test-rules li,.so-prototype li { padding-block:3px }
+.so-prototype ol { list-style:decimal }
+.so-facts>div { display:grid; grid-template-columns:minmax(105px,1fr) 1.85fr; gap:10px; padding:11px 0; border-bottom:1px solid var(--fine); font-size:15px }
+.so-facts dt { color:var(--shade) }
+.so-facts dd { font-weight:560 }
+.so-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:15px }
+.so-form .wide { grid-column:1/-1 }
+.so-form label,.so-input { font-size:15px; font-weight:580 }
+.so-form input:not([type=checkbox]),.so-input textarea { display:block; width:100%; padding:11px 12px; border:1px solid #d7d0ce; border-radius:10px; background:white; color:var(--ink); margin-top:6px; font-size:16px; font-weight:450 }
+.so-input textarea { min-height:106px; resize:vertical }
+.so-check { color:var(--shade); padding:6px 10px 6px 0; border-radius:9px; background:#f7f4f3 }
+.so-check input { cursor:pointer; appearance:none; display:grid; width:44px; height:44px; place-items:center; flex:none }
+.so-check input::before { content:""; border:1px solid #85737c; border-radius:6px; width:22px; height:22px; background:white; display:grid; place-content:center }
+.so-check input:checked::before { content:"✓"; color:white; background:var(--claret) }
+.so-error { background:#fff3de; padding:12px; color:#793d0b; font-size:15px; margin-block:8px; border-radius:9px }
+@media(max-width:980px){
+  .so-frame { width:calc(100% - 42px) }
+  .so-nav { gap:5px }
+  .so-nav button { padding-inline:8px }
+  .so-nav button>svg,.so-pause span { display:none }
+  .so-controls { gap:0 }
+  .so-path button { padding-inline:12px; gap:8px }
+  .so-path small { display:none }
+  .so-card { padding:17px }
+  .so-lede { padding:25px 0 25px 25px }
+  .so-hero { min-height:265px }
+  .so-members li button,.so-activity li button { gap:9px }
+}
+@media(max-width:720px) {
+  .so-frame { width:calc(100% - 30px) }
+  .startup main { padding-bottom:calc(85px + env(safe-area-inset-bottom)) }
+  .so-header .so-frame { height:59px }
+  .startup .so-logo { font-size:20px }
+  .so-logo svg { width:28px }
+  .so-nav { position:fixed; inset:auto 0 0; background:white; z-index:3; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); height:auto; border-top:1px solid var(--fine); padding-bottom:env(safe-area-inset-bottom); gap:0 }
+  .so-nav button { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:66px; font-size:14px; padding:4px 0; gap:4px; letter-spacing:-.035em }
+  .so-nav button>svg { display:block }
+  .so-nav button[aria-current]::after { bottom:auto; top:0; inset-inline:18% }
+  .so-nav i { top:13px; right:15% }
+  .so-business { padding-block:7px; gap:1px 9px }
+  .so-business strong { font-size:18px }
+  .so-business div { gap:6px }
+  .so-business span { padding:3px 6px; font-size:14px }
+  .so-business span svg { display:none }
+  .so-path { gap:0; margin-bottom:12px; padding:4px; border-radius:13px; grid-template-columns:1fr .83fr 1.22fr }
+  .so-path button { justify-content:center; gap:5px; padding:6px 3px }
+  .so-path .so-number { width:23px; height:23px; font-size:14px }
+  .so-path strong { font-size:14px; letter-spacing:-.025em }
+  .so-path button>svg { display:none }
+  .so-hero { grid-template-columns:minmax(0,1fr); margin-bottom:12px; border-radius:17px }
+  .so-lede { padding:22px }
+  .so-hero .so-lede h1 { font-size:31px; max-width:21ch }
+  .so-lede>p:not(.so-kicker) { font-size:15px }
+  .journey-art { position:absolute; width:90px; right:7px; top:-5px; padding:0 }
+  .so-hero .so-lede h1 { margin-top:20px }
+  .so-actions { gap:10px; flex-wrap:wrap; margin-top:17px }
+  .so-split { grid-template-columns:minmax(0,1fr); gap:12px }
+  .so-card { border-radius:15px; padding:15px }
+  .so-card h2 { font-size:18px }
+  .so-overview .so-card { padding-block:9px }
+  .so-stack h1 { font-size:28px }
+  .so-line { grid-template-columns:1fr auto }
+  .so-line span { grid-column:1; grid-row:2 }
+  .so-line>svg { grid-column:2; grid-row:1 / 3 }
+  .so-members:not(.compact) li button { display:grid; grid-template-columns:auto 1fr auto; align-items:start }
+  .so-members:not(.compact) .worker-state { grid-column:2; margin-left:0; justify-self:start }
+  .so-members:not(.compact) li button>svg { grid-column:3; grid-row:1 }
+  .so-chips button { padding-inline:10px }
+  .so-foot { font-size:14px; padding:7px 0 }
+}
+@media(min-width:721px) and (max-width:885px){
+  .so-split { gap:12px }
+  .compact .member-name { font-size:14px }
+  .compact .so-avatar { width:28px; height:28px }
+}
+@media(max-width:560px) {
+  .so-lede { padding:19px 16px }
+  .startup .so-main { padding:10px 14px }
+  .so-facts>div { grid-template-columns:minmax(0,1fr); gap:4px }
+  .so-actions { gap:0 12px }
+  .so-form { gap:13px 10px }
+}
+@media(max-width:380px){
+  .so-frame { width:calc(100% - 22px) }
+  .so-business { display:grid; grid-template-columns:minmax(0,1fr) auto }
+  .so-business div { gap:3px }
+  .so-business span { background:none; padding:0; border:none; flex-basis:100% }
+  .so-path button { flex-direction:column; gap:3px; padding:5px 0 }
+  .so-card { padding-inline:12px }
+  .so-hero .so-lede h1 { font-size:28px }
+  .so-members li button { gap:7px }
+  .so-members li button>svg { display:none }
+  .so-person .worker-state { margin-left:0 }
+  .so-form { grid-template-columns:minmax(0,1fr) }
+  .so-form .wide { grid-column:1 }
+}

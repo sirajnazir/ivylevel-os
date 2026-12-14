@@ -24,34 +24,44 @@ const options = Buffer.from(JSON.stringify({
   module: { type: "commonjs" },
 }));
 
-// Only include modules reachable from the client component. Fail if a new external import appears.
-function include(id) {
-  if (modules.has(id)) return;
-  if (!/^\.\/[a-z0-9-]+$/.test(id)) throw Error("Unexpected module in offline view: " + id);
-  const file = [".jsx", ".js"].map(ext => path.join("app", id + ext)).find(name => fs.existsSync(name));
-  const compiled = swc.transformSync(fs.readFileSync(file, "utf8"), false, options).code;
-  modules.set(id, compiled);
-  for (const match of compiled.matchAll(/require\(["']([^"']+)["']\)/g)) include(match[1]);
-}
-include("./executive-os");
-
-const { illustrative_scenario, recorded_snapshot } = JSON.parse(fs.readFileSync("data/os-state.json", "utf8"));
-const data = JSON.stringify({illustrative_scenario, recorded_snapshot, connected_live: null});
-const factories = [...modules].map(([id, content]) =>
-  JSON.stringify(id) + ":function(module,exports,require){\n" + content + "\n}"
-).join(",\n");
-const script = "(function(){const entries={" + factories + "},cache={};\n" +
-  "function require(id){if(!cache[id]){const mod=cache[id]={exports:{}};entries[id](mod,mod.exports,require)}return cache[id].exports}\n" +
-  "const ui=require('./executive-os').default, React=require('react');\n" +
-  "require('react-dom/client').createRoot(document.getElementById('app')).render(React.createElement(ui,{gatewayEnabled:false,modes:" + data + "}));})();";
-new Function(script); // Check syntax without starting the UI.
-const css = fs.readdirSync(".next/static/css").filter(name => name.endsWith(".css")).sort()
-  .map(name => fs.readFileSync(path.join(".next/static/css", name), "utf8")).join("\n");
+const css = fs.readdirSync(".next/static/css").filter(name => name.endsWith(".css"))
+  .map(name => fs.readFileSync(path.join(".next/static/css", name), "utf8"))
+  .sort((a,b) => Number(a.includes(".so-header")) - Number(b.includes(".so-header"))).join("\n");
 if (!css || /<\/style/i.test(css)) throw Error("Missing or invalid styles");
-const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
-  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
-  '<title>Ivylevel OS · Local preview</title><style>' + css + '</style></head>' +
-  '<body><div id="app"></div><script>' + script.replace(/<\/script/gi, "<\\/script") + '</script></body></html>';
 fs.mkdirSync("dist", {recursive:true});
-fs.writeFileSync("dist/Ivylevel-OS.html", html);
-console.log("Built dist/Ivylevel-OS.html", Buffer.byteLength(html), "bytes");
+
+// Resolve only imports reachable from this entry. Keep scenario records out of the founder's app.
+function build(entry, props, file, title) {
+  const included = new Map(modules);
+  function include(id) {
+    if (included.has(id)) return;
+    if (!/^app\/(?:[a-z0-9-]+\/)*[a-z0-9-]+$/.test(id)) throw Error("Unexpected module in offline view: " + id);
+    const source = [".jsx", ".js"].map(ext => id + ext).find(name => fs.existsSync(name));
+    const compiled = swc.transformSync(fs.readFileSync(source, "utf8"), false, options).code;
+    included.set(id,"");
+    included.set(id,compiled.replace(/require\(["']([^"']+)["']\)/g, (_, spec) => {
+      const dep = spec.startsWith(".") ? path.posix.join(path.posix.dirname(id),spec).replace(/\.js$/,"") : spec;
+      include(dep);
+      return "require(" + JSON.stringify(dep) + ")";
+    }));
+  }
+  include(entry);
+  const factories = [...included].map(([id, content]) =>
+    JSON.stringify(id) + ":function(module,exports,require){\n" + content + "\n}"
+  ).join(",\n");
+  const script = "(function(){const entries={" + factories + "},cache={};\n" +
+    "function require(id){if(!cache[id]){const mod=cache[id]={exports:{}};entries[id](mod,mod.exports,require)}return cache[id].exports}\n" +
+    "const ui=require(" + JSON.stringify(entry) + ").default, React=require('react');\n" +
+    "require('react-dom/client').createRoot(document.getElementById('app')).render(React.createElement(ui," + JSON.stringify(props) + "));})();";
+  new Function(script);
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + title + '</title><style>' + css + '</style></head>' +
+    '<body><div id="app"></div><script>' + script.replace(/<\/script/gi, "<\\/script") + '</script></body></html>';
+  fs.writeFileSync(file, html);
+  console.log("Built",file,Buffer.byteLength(html),"bytes");
+}
+const { illustrative_scenario, recorded_snapshot } = JSON.parse(fs.readFileSync("data/os-state.json", "utf8"));
+build("app/executive-os", {gatewayEnabled:false, startupHref:"./Startup-OS.html",
+  modes:{illustrative_scenario,recorded_snapshot,connected_live:null}}, "dist/Ivylevel-OS.html","Ivylevel OS · Local preview");
+build("app/startup/startup", {}, "dist/Startup-OS.html", "Startup OS · Your business team");

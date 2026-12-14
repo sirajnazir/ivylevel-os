@@ -1,6 +1,6 @@
 import { decisionRecord, reviewPilot } from "./decision";
 import { RoadmapLink } from "./okrs";
-import Agents, { AgentLink } from "./agents";
+import Agents, { AgentLink, AgentSummary } from "./agents";
 import { Receipts } from "./evidence";
 import { Icon } from "./icons";
 
@@ -295,6 +295,7 @@ export function Execution(props) {
       {tab === "build" ? <Build data={data} execution={execution} promotion={promotion} openDrawer={openDrawer} go={go}/>
         : tab === "journey" ? <Journey journey={execution.journey} openDrawer={openDrawer} go={go}/>
         : <Run execution={execution} openDrawer={openDrawer}/>}
+      {tab === "build" && <AgentSummary {...props}/>}
     </>
   );
 }

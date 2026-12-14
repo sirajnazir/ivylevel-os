@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Drawer from "./drawer";
 import { Execution, Decisions } from "./operations";
 import { Icon, Logo } from "./icons";
 import { About, Sources } from "./evidence";
 import { companyPlan } from "./okrs";
-import { AgentLink } from "./agents";
 import Overview from "./overview";
 import Strategy from "./strategy";
 
@@ -29,7 +29,7 @@ const WORKSPACES = {
   },
   execution: {
     title: "Execution",
-    tabs: { run: "Run", build: "Build", agents: "Agents", journey: "Journey map" },
+    tabs: { run: "Run", build: "Build", agents: "Contributors", journey: "Journey map" },
     Panel: Execution,
   },
   decisions: {
@@ -55,62 +55,7 @@ function initialView(data) {
   };
 }
 
-function Drawer({ drawer, close, mode }) {
-  const dialogRef = useRef(null);
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-
-  function trapTab(event) {
-    if (event.key !== "Tab") return;
-
-    const controls = [...event.currentTarget.querySelectorAll(
-      'button, a[href], input, select, textarea, summary, [tabindex="0"]',
-    )].filter((control) => (
-      control.tabIndex >= 0 && !control.matches(":disabled") &&
-      control.getClientRects().length > 0
-    ));
-    const first = controls[0];
-    const last = controls.at(-1);
-    const active = document.activeElement;
-
-    if (event.shiftKey && (active === first || !controls.includes(active))) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && (active === last || !controls.includes(active))) {
-      event.preventDefault();
-      first?.focus();
-    }
-  }
-
-  return (
-    <dialog
-      aria-labelledby="drawer-title"
-      aria-modal="true"
-      className="drawer"
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-      onKeyDown={trapTab}
-      ref={dialogRef}
-    >
-      <div className="drawer-header">
-        <button autoFocus className="button quiet" onClick={close} type="button">
-          <Icon name="left" size={17}/> Back
-        </button>
-        <h2 id="drawer-title">{drawer.title}</h2>
-      </div>
-      <div className="drawer-mode">{drawer.source || MODE_LABELS[mode]}</div>
-      <div className="drawer-body">{drawer.content}</div>
-    </dialog>
-  );
-}
-
-export default function ExecutiveOS({ modes, gatewayEnabled = false }) {
+export default function ExecutiveOS({ modes, gatewayEnabled = false, startupHref = "/startup" }) {
   const [mode, setMode] = useState(SCENARIO);
   const [modeViews, setModeViews] = useState(() => ({
     [SCENARIO]: initialView(modes[SCENARIO]),
@@ -260,7 +205,7 @@ export default function ExecutiveOS({ modes, gatewayEnabled = false }) {
                     <button onClick={() => go("strategy", "roadmap", plan.focus.id)}>
                       All OKRs <Icon name="arrow" size={15}/>
                     </button>
-                    <AgentLink data={data} go={go}/>
+                    <a className="agent-link" href={startupHref}>Startup OS <Icon name="arrow" size={15}/></a>
                   </div>
                   <h2 className="workspace-heading" data-company-objective>{plan.focus.title}</h2>
                 </>
@@ -309,7 +254,7 @@ export default function ExecutiveOS({ modes, gatewayEnabled = false }) {
           ) : <Overview {...props} key={mode} />}
         </main>
       </div>
-      {drawer && <Drawer close={closeDrawer} drawer={drawer} mode={mode} />}
+      {drawer && <Drawer close={closeDrawer} drawer={drawer} mode={MODE_LABELS[mode]} />}
     </>
   );
 }
