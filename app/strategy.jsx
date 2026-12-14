@@ -126,7 +126,7 @@ function Experiments(props) {
                   <dl className="strategy-facts">
                     <div><dt>Problem</dt><dd>Reviewers can miss the proof needed to close a milestone.</dd></div>
                     <div><dt>Hypothesis</dt><dd>Asking for evidence at handoff will reveal gaps sooner.</dd></div>
-                    <div><dt>Observed result</dt><dd>4 of 5 synthetic cases included evidence. No comparison group is recorded.</dd></div>
+                    <div><dt>Observed result</dt><dd>{promotion.evidence} No comparison group is recorded.</dd></div>
                     <div><dt>Decision rule, deadline and cost</dt><dd>Not set yet. The founder can consider a pilot, but paid demand is unknown.</dd></div>
                   </dl>
                 </details>

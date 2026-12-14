@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 16:58 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md)
+**Updated 2026-12-13 17:02 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md)
 
 ## Mission and scope
 Run a one-person company from strategy to outcome. An executive should understand the business, AI work and human decisions in 60 seconds without a narrator.
@@ -9,11 +9,18 @@ Success requires the [six blocking checks](openspec/changes/ivy-1-os-mvp/eval-co
 
 ## Evidence and progress
 - [Spec #1](https://github.com/sirajnazir/ivylevel-os/pull/1) and [Build #2](https://github.com/sirajnazir/ivylevel-os/pull/2) merged Dec 2 PST. [Baseline automation](https://github.com/sirajnazir/ivylevel-os/actions/runs/47028540388) succeeded on `f5f3774b`. The previous open-PR entry was stale.
-- Current branch `feat/ivy-5-founder-overview` · current build 3/4 = 75% implemented. Count one milestone each for the overview, decision flow, evidence trail and passing build plus browser checks. Baseline checks do not count toward this revision.
+- [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3) on `feat/ivy-5-founder-overview` · current build 3/4 = 75% implemented. Count one milestone each for the overview, decision flow, evidence trail and passing build plus browser checks. Baseline checks do not count toward this revision.
 - Implemented the [overview](app/overview.jsx), [decision flow](app/decision.jsx) and [source trail](app/evidence.jsx). Local Next.js production build passed with Node 22.23.2.
-- Checking automation in GitHub Actions. Local Playwright could not start its server (listen EPERM). Next are the automated result and PR review.
+- [First browser run](https://github.com/sirajnazir/ivylevel-os/actions/runs/49188553549) passed 4/6. The summary reached 671px at 1280×800. Fixes address 320px overflow and give the roadmap and build actions exact accessible names. Local Playwright could not start its server (listen EPERM).
+- [Current automation](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) is the authority for the latest revision. Retest includes a direct receipt review and post-decision links.
+- Pending in order: green automation, founder visual and merge decision, independent live review, founder release decision, then measure understanding.
 - Independent live verification for this revision is pending with Bidu / Muse. Founder visual approval, merge, acceptance and release are pending with Siraj.
 - Outcome attainment is unknown. No measured comprehension test, time saved, or live customer outcomes. No app integrations write to external systems. No deployment.
+
+## Product choices
+- Keep the four workspaces. Bring one founder decision forward and put the evidence and cost one click away.
+- Preserve a read-only, dated GitHub baseline separate from both fixtures. Show missing results as unknown. A release tag cannot stand in for acceptance.
+- Keep the existing owners and checks. The interface does not operate agents, run paid tests, handle private records or release products.
 
 ## Locked Decisions (Do Not Re-Litigate Without Siraj)
 - **DEC-001 (Dec 2, 2026):** Decouple Plane 1 into clean-slate public showcase repo `sirajnazir/ivylevel-os` (zero PII, zero coaching IP); keep Plane 2 live ops in private `ivylevel-agentic-automation-v1.0`; keep Plane 3 (AI coaching) HELD.

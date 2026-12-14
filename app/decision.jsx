@@ -17,6 +17,7 @@ export function decisionRecord(promotion, verdict) {
   const next = verdict === "retry";
   return {
     id: promotion.decisionId,
+    experimentId: promotion.experimentId,
     title: verdict === "promote" ? promotion.title : next ? "Revise the evidence prompt" : "Stop the evidence prompt",
     recommendation: verdict === "promote" ? promotion.recommendation : next
       ? "Test the missing case again before committing a slot."
@@ -33,12 +34,12 @@ export function decisionRecord(promotion, verdict) {
 export function reviewPilot({ data, capacity, decide, openDrawer }) {
   const { promotion, capacity: load } = data.strategy;
   openDrawer({
-    title: "Pilot the evidence prompt?",
+    title: "Ask for proof at each milestone?",
     content: (
       <div className="strategy-drawer">
         <p className="eyebrow">Founder decision · {promotion.decisionId}</p>
         <p className="strategy-recommendation">{promotion.recommendation}</p>
-        <p>{promotion.evidence} The remaining case still needs a human review. This test tells us nothing about willingness to pay.</p>
+        <p>{promotion.evidence} A reviewer still needs to check the missing case. Paid demand is unknown.</p>
         <div className="impact-summary">
           <span>Give up<strong>Dashboard polish</strong></span><Icon name="arrow"/>
           <span>Take on<strong>Evidence pilot</strong></span>
@@ -67,10 +68,10 @@ export function DecisionFocus(props) {
   const snapshot = data.recordedOn;
   const { promotion } = data.strategy;
   const decision = verdict && decisionRecord(promotion, verdict);
-  const title = snapshot ? "Review the original plan" : decision ? decision.title : "Pilot a new evidence prompt?";
+  const title = snapshot ? "Review the original plan" : decision ? decision.title : "Ask for proof at each milestone?";
   const detail = snapshot ? "This read-only example shows what was on record on " + snapshot + ". Current outcomes are unknown."
     : verdict === "promote" ? "The pilot takes the slot reserved for dashboard polish. A human still decides when a milestone is complete."
-    : decision ? decision.recommendation : "AI found evidence in 4 of 5 test cases. A pilot would put dashboard polish on hold.";
+    : decision ? decision.recommendation : promotion.evidence + " A pilot would delay dashboard polish.";
   return (
     <section className="surface founder-call">
       <div className="call-label"><Icon name={snapshot ? "lock" : verdict ? "book" : "fork"} size={18}/>

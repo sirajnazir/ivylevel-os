@@ -1,6 +1,6 @@
 import { DecisionFocus } from "./decision";
 import { Icon } from "./icons";
-import { inspectContract, Status } from "./operations";
+import { AIWork, inspectContract, Status } from "./operations";
 import Summit from "./summit";
 
 function NorthStar({ data, openDrawer, go }) {
@@ -67,7 +67,7 @@ function Metrics({ data, promoted, capacity, openDrawer, go }) {
     },
     {
       key: "product", title: "Product & service", value: items.length, unit: "roadmap items",
-      summary: stages.map(([label, count]) => count + " " + label.toLowerCase()).join("  ·  "),
+      summary: stages.map(([label, count]) => label + " " + count).join("  ·  "),
       more: items.map(item => item.increment).join(" · "),
     },
     {
@@ -128,6 +128,7 @@ function Attention({ data, openDrawer, go }) {
                   <p className="eyebrow">{receipt.id}</p>
                   <p><strong>{receipt.summary}</strong></p>
                   <p>{receipt.detail}</p>
+                  {!data.recordedOn && <AIWork work={data.execution.aiWork}/>}
                   <button className="button primary" onClick={() => go("execution", "run", "inspect-ai-work")}>Open Run evidence <Icon name="arrow" size={16}/></button>
                 </>
               ),
@@ -150,7 +151,7 @@ function Loop({ data, go, verdict }) {
   const stages = [
     ["Discover", "ai", "strategy", "roadmap", "roadmap-customer-progress"],
     ["Test", "ai", "strategy", "experiments", data.strategy.experiments[0].id],
-    ["Decide", "human", "decisions", verdict ? "history" : "judgment", verdict ? data.strategy.promotion.decisionId : "decision-ready"],
+    ["Decide", "human", "decisions", verdict ? "history" : "judgment", verdict ? data.strategy.promotion.decisionId : data.recordedOn ? "decision-ready" : "founder-pilot"],
     ["Spec", "human", "execution", "build", "pipeline-1"],
     ["Build", "ai", "execution", "build", "pipeline-2"],
     ["Verify", "shield", "execution", "build", "pipeline-4"],
@@ -181,6 +182,14 @@ function Loop({ data, go, verdict }) {
 
 function Trail({ data, go, promoted }) {
   const { lifecycle } = data.overview;
+  const { promotion } = data.strategy;
+  const links = promoted ? [
+    ["Inspect test results", promotion.experimentId, ["strategy", "experiments", promotion.experimentId]],
+    ["See the decision", promotion.decisionId, ["decisions", "history", promotion.decisionId]],
+    ["Check displaced work", promotion.displacedId, ["strategy", "priorities", "scenario-work"]],
+    ["Follow the pilot", promotion.incrementId, ["execution", "build", "linked-build"]],
+  ] : lifecycle.steps.map(({detail, destination}, index) =>
+    [["Explore company roadmap", "Follow the build", "Inspect the case", "Open decisions"][index], detail, destination]);
   return (
     <section aria-labelledby="lifecycle-title" className="surface lifecycle" data-lifecycle-trail>
       <div className="section-intro">
@@ -188,11 +197,11 @@ function Trail({ data, go, promoted }) {
         <p>{promoted ? "The pilot is planned. Its effect on student progress is unknown." : "Trace one milestone from the original goal to the evidence behind a decision."}</p>
       </div>
       <ol className="lifecycle-steps">
-        {lifecycle.steps.map(({ title, detail, destination }, index) => (
+        {links.map(([title, detail, destination], index) => (
           <li key={title}>
-            <button className="button secondary" onClick={() => go(...destination)}>
-              <strong>{["Explore company roadmap", "Follow the build", "Inspect the case", "Open decisions"][index]}</strong>
-              <span>{detail}</span>
+            <button className="button secondary" aria-label={title} aria-describedby={"trail-detail-" + index} onClick={() => go(...destination)}>
+              <strong>{title}</strong>
+              <span id={"trail-detail-" + index}>{detail}</span>
             </button>
           </li>
         ))}

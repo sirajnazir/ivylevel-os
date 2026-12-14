@@ -48,7 +48,7 @@ function StageButton({ stage, index, openDrawer, id }) {
   )
 }
 
-function AIWork({ work }) {
+export function AIWork({ work }) {
   return (
     <div className="op-ai-work">
       <p className="op-detail-meta"><span>{work.id} · {work.caseId}</span><Status value={work.status} /></p>
@@ -314,6 +314,11 @@ function PacketButton({ packet, openDrawer, go }) {
                 Review AI evidence
               </button>
             )}
+            {packet.experimentId && (
+              <button className="button secondary" onClick={() => go("strategy", "experiments", packet.experimentId)}>
+                Inspect the experiment
+              </button>
+            )}
             {packet.incrementId && (
               <button className="button secondary" onClick={() => go("strategy", "priorities", "scenario-work")}>
                 View linked increment
@@ -427,14 +432,14 @@ export function Decisions(props) {
     <>
       <header className="op-header">
         <div>
-          <p className="eyebrow">Decisions &amp; learning</p>
+          <p className="eyebrow">{data.recordedOn ? "Recorded example" : "Illustrative scenario"}</p>
           <h2>{decisionHeadings[tab] ?? decisionHeadings.judgment}</h2>
         </div>
       </header>
       {tab === "judgment" && mode === "illustrative_scenario" && !verdict && (
         <section className="surface build-record">
           <div><h3>Founder decision</h3><p>{strategy.promotion.recommendation}</p></div>
-          <button className="button primary" data-drawer-trigger onClick={() => reviewPilot(props)}>Review decision <Icon name="arrow" size={16}/></button>
+          <button id="founder-pilot" className="button primary" data-drawer-trigger onClick={() => reviewPilot(props)}>Review decision <Icon name="arrow" size={16}/></button>
         </section>
       )}
       {showsPromotion && <PromotionDecision verdict={verdict} reference={tab === "judgment"} promotion={promotion} openDrawer={openDrawer} go={go} />}

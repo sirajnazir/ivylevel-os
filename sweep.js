@@ -248,6 +248,10 @@ async function checkDecisionPaths(browser, url) {
         await button(page, 'Reset scenario').click();
         assert.equal(await main.innerText(), original);
       }
+      await button(page, '1 receipt unresolved').click();
+      await expect(dialog).toContainText('Unsupported claim');
+      await expect(dialog).toContainText('Human coach correction');
+      await page.keyboard.press('Escape');
       await button(page, 'Data sources').click();
       await expect(dialog).toContainText('No live feeds connected');
       await button(dialog, 'Open build evidence').click();
@@ -264,6 +268,13 @@ async function checkDecisionPaths(browser, url) {
       await button(page, 'Follow the pilot').click();
       await expect(page.locator('#linked-build')).toBeFocused();
       await expect(main).toContainText('No pilot has been built or released');
+      await button(page, 'Overview').click();
+      const trail = main.locator('[data-lifecycle-trail]');
+      for (const id of ['SIM-EXP-01', 'SIM-DEC-01', 'SIM-POLISH-01', 'SIM-WORK-01']) {
+        await expect(trail).toContainText(id);
+      }
+      await trail.getByRole('button', { name: /Inspect test results/ }).click();
+      await expect(page.locator('#SIM-EXP-01')).toBeFocused();
     });
   }
 }

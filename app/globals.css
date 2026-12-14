@@ -225,6 +225,8 @@ svg { flex-shrink: 0 }
   position: absolute;
   inset: 0;
   display: grid;
+  width: 100%;
+  height: 100%;
   justify-content: end;
   align-content: start;
   padding: 24px 21px;
@@ -297,7 +299,7 @@ svg { flex-shrink: 0 }
 .drawer-header h2 { font-size: 21px; line-height: 1.25; font-weight: 700; letter-spacing: -.035em; flex: 1; min-width: 150px }
 .drawer-mode { padding: 8px 26px; color: var(--berry); font-size: 14px; background: #f6eff2; font-weight: 620 }
 .drawer-body { display: grid; grid-template-columns: minmax(0,1fr); align-content: start; justify-items: start; gap: 16px; padding: 26px; overflow-wrap: anywhere }
-.detail-list, .strategy-drawer, .receipts, .op-fields, .decision-details { width: 100% }
+.detail-list, .strategy-drawer, .receipts, .op-fields, .decision-details, .impact-summary { width: 100% }
 .detail-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line) }
 .detail-list dd { font-weight: 620 }
 .about-roles > div { display: grid; gap: 4px }
@@ -435,6 +437,7 @@ svg { flex-shrink: 0 }
 }
 @media (max-width: 580px) {
   .mode-option svg { display: none }
+  .mode-option { white-space: normal; line-height: 1.15; padding-block: 8px }
   .snapshot-note { width: 100%; margin: 4px 0 0; text-align: right }
   .north-star { min-height: 200px; padding: 18px 18px 8px }
   .north-star::before { background: linear-gradient(90deg,#45071ef5,#45071edb 35%,#45071e99 62%,transparent 88%) }
@@ -447,8 +450,9 @@ svg { flex-shrink: 0 }
 }
 @media (max-width: 380px) {
   .frame { width: calc(100% - 22px) }
-  .mode-ribbon { margin-inline: -3px }
-  .mode-option { padding-inline: 1px; letter-spacing: -.045em }
+  .mode-options { min-width: 0 }
+  .mode-option { white-space: normal; line-height: 1.15; padding: 8px 4px }
+  .mode-option[aria-pressed="true"]::before { inset-block: 2px }
   .workspace-tab { letter-spacing: -.05em }
   .attention-strip { padding-inline: 8px }
   .attention-contracts { grid-template-columns: minmax(0,1fr) }
