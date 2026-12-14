@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./strategy.css";
 import "./operations.css";
+import "./founder.css";
 
 export const metadata = {
   title: "Ivylevel OS",

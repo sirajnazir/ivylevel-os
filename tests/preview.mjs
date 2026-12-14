@@ -12,6 +12,11 @@ try {
     await page.setContent(html);
     const click = name => page.getByRole('button', { name, exact: true }).click();
     await expect(page.getByText('68%', {exact:true})).toBeVisible();
+    await click('Founder journey');
+    await click('Explore ideas');
+    await click('Open the idea map');
+    await expect(page.locator('#idea-map')).toBeFocused();
+    await click('Overview');
     await click('Mission');
     await click('Next · Strategy & OKRs');
     await expect(page.getByRole('dialog')).toContainText('17 of 25');

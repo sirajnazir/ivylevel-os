@@ -1,3 +1,4 @@
+import { FounderJourney } from "./founder";
 import { Icon } from "./icons";
 
 export function ChangeImpact({ promotion, capacity, committed }) {
@@ -76,10 +77,11 @@ export function DecisionFocus(props) {
   return (
     <section className="surface founder-call">
       <div className="call-label"><Icon name={snapshot ? "lock" : verdict ? "book" : "fork"} size={18}/>
-        {snapshot ? "Recorded example" : verdict ? verdictLabels[verdict] : "Your call"}
+        {snapshot ? "Recorded example" : verdict ? verdictLabels[verdict] : "Today · Your call"}
       </div>
       <h2>{title}</h2>
       <p>{detail}</p>
+      <div className="founder-actions">
       {snapshot ? (
         <button className="button primary" onClick={() => go("decisions", "history", "decision-history")}>See decision history <Icon name="arrow" size={17}/></button>
       ) : verdict ? (
@@ -87,6 +89,11 @@ export function DecisionFocus(props) {
       ) : (
         <button className="button primary" data-drawer-trigger onClick={() => reviewPilot(props)}>Review decision <Icon name="arrow" size={17}/></button>
       )}
+      {!snapshot && <button className="journey-link" data-drawer-trigger
+        onClick={() => props.openDrawer({ title: "Founder journey", source: props.plan.source, content: <FounderJourney {...props}/> })}>
+        Founder journey <Icon name="angle" size={15}/>
+      </button>}
+      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { RoleGuide } from "./founder";
 import { Icon } from "./icons";
 import { SourceLink } from "./evidence";
 import { agentStatus, readAgentStatus, requestAgentJob } from "./agent-runtime";
@@ -220,6 +221,7 @@ function Roster(props) {
           <><strong>Live status unknown</strong> · PLACEHOLDER · No agent feed or live runner connected.</>}</div>
         {gatewayEnabled && <button className="button secondary" disabled={busy} onClick={refresh}>Refresh status</button>}
       </div>
+      <RoleGuide go={go} target={props.target} agents={agents}/>
       <div className="surface agent-list">
         {agents.map(agent => {
           const open = selected === agent.id;
@@ -281,5 +283,5 @@ function Roster(props) {
 }
 
 export default function Agents(props) {
-  return props.data.recordedOn ? <RecordedRoles {...props}/> : <Roster {...props}/>;
+  return props.data.recordedOn ? <RecordedRoles {...props}/> : <Roster key={props.target || "agents"} {...props}/>;
 }

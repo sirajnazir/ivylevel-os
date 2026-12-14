@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 17:39 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
+**Updated 2026-12-13 17:47 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
 
 ## Mission and scope
 Run a one-person company from strategy to outcome. An executive should understand the business, AI work and human decisions in 60 seconds without a narrator.
@@ -13,8 +13,14 @@ Trace the mission through strategy, OKRs, portfolio choices, product and enginee
 - Local production build passed. Offline rendering checked 60 views, 92 record targets and six direct agent links. No fixture changes. The proposed customer target and two candidate measures are illustrative.
 - Six project roles are visible. Local checks are deterministic. Live status is unknown. The operator must supply an authenticated [agent gateway](AGENT-CONNECTION.md) for real status and draft jobs. The public build makes no calls to agents.
 
+## Founder journey extension
+- **Local implementation · 4 of 4 milestones = 100%.** Today’s choice and eight stages, the idea map and business results, the guide to eleven proposed roles, and local regression and offline rendering checks. This does not include a live runner or production rollout.
+- [Founder journey](app/founder.jsx) adapts Startup OS v0.1 inside the four existing workspaces. The example routes promote to planning, revise to testing and stop to discovery. Paid demand, revenue, budget, time remaining and repeat use stay unknown.
+- Local production compilation and both adapter tests passed. The render check covered eight stages, four decision states, eleven role links, two ideas and five unavailable measures. The offline file was rebuilt from the same UI.
+- [Latest automated checks and offline preview](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) · [![Browser checks](https://github.com/sirajnazir/ivylevel-os/actions/workflows/eval-gate.yml/badge.svg?branch=feat%2Fivy-5-founder-overview&event=pull_request)](https://github.com/sirajnazir/ivylevel-os/actions/workflows/eval-gate.yml?query=branch%3Afeat%2Fivy-5-founder-overview)
+
 ## Current work and decisions
-- Builder handoff · The interface is ready for visual review in [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3). [Current checks and preview packaging](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) are tracked separately. No deployment or release.
+- Builder handoff · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3) holds the candidate. The [browser sweep](sweep.js) and [offline test](tests/preview.mjs) run on every revision. No deployment or release.
 - Next in order · Founder reviews the working mission, proposed OKRs and UI, then decides on merge. Bidu / Muse owns independent live verification after merge. Only the founder accepts and releases.
 - Independent live verification is pending. Live agent availability and actual runs are unknown. Outcome attainment is unknown. No timed comprehension study, live customer lift or business outcome is on record.
 

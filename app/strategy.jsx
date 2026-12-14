@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { reviewPilot, ChangeImpact, verdictLabels } from "./decision";
+import { IdeaMap } from "./founder";
 import { Icon } from "./icons";
 import { portfolioChoice, RoadmapLink, showResult } from "./okrs";
 
@@ -178,8 +179,10 @@ function Experiments(props) {
       <div className="section-intro">
         {scenario && <RoadmapLink plan={props.plan} go={go} itemId="roadmap-customer-progress"/>}
         <h2 id="experiments-heading">Ideas &amp; experiments</h2>
-        <p>{scenario ? "Can a prompt help reviewers catch missing evidence sooner?" : "Experiment outcomes preserved in this snapshot."}</p>
+        <p>{scenario ? "Start with the goal. Follow the problem to the tests below." : "Experiment outcomes preserved in this snapshot."}</p>
       </div>
+      {scenario && <IdeaMap {...props}/>}
+      {scenario && <h3>Tests and decisions</h3>}
       <div className="strategy-experiments">
         {experiments.map((experiment) => {
           const canPromote = scenario && experiment.id === promotion.experimentId;
@@ -205,7 +208,7 @@ function Experiments(props) {
                     <div><dt>Problem</dt><dd>Reviewers can miss the proof needed to close a milestone.</dd></div>
                     <div><dt>Hypothesis</dt><dd>Asking for evidence at handoff will reveal gaps sooner.</dd></div>
                     <div><dt>Observed result</dt><dd>{promotion.evidence} No comparison group is recorded.</dd></div>
-                    <div><dt>Decision rule, deadline and cost</dt><dd>Not set yet. The founder can consider a pilot, but paid demand is unknown.</dd></div>
+                    <div><dt>Decision rule, deadline and cost</dt><dd>Unknown. The founder can consider a pilot. Paid demand is unknown.</dd></div>
                   </dl>
                 </details>
               )}

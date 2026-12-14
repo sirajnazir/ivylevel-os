@@ -426,7 +426,7 @@ function Changes({ changes, go }) {
 }
 
 const decisionHeadings = {
-  judgment: "For judgment",
+  judgment: "Decision inbox",
   history: "Decisions and why",
   design: "Design choices",
   changes: "What changed",

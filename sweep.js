@@ -238,6 +238,9 @@ async function checkDecisionPaths(browser, url) {
         await expect(page.locator('#SIM-DEC-01')).toBeFocused();
         await button(page, 'Overview').click();
         await expect(main.locator('.founder-call')).toContainText(outcome);
+        await button(page, 'Founder journey').click();
+        await expect(dialog).toContainText(outcome === 'Stopped' ? '2 of 8 · Explore ideas' : '4 of 8 · Test it');
+        await button(dialog, 'Back').click();
         await button(page, snapshot).click();
         await expect(main).not.toContainText('SIM-');
         await expect(button(page, 'Review decision')).toHaveCount(0);
@@ -299,6 +302,28 @@ async function checkPlanAndAgents(browser, url) {
         assert.deepEqual(violations, { overflow: false, small: [] });
       };
       console.log('Checking mission, roadmap and agents at', viewport.width);
+      await button(page, 'Founder journey').click();
+      await expect(dialog.locator('li button')).toHaveCount(8);
+      await expect(dialog).toContainText('5 of 8 · Decide');
+      await button(dialog, 'Explore ideas').click();
+      await button(dialog, 'Researcher').click();
+      await expect(page.locator('#job-research')).toBeFocused();
+      await expect(main.locator('.role-options button:visible')).toHaveCount(11);
+      await expect(main.locator('.role-info')).toContainText('PLACEHOLDER');
+      await layout();
+      await button(page, 'Related work · Grok').click();
+      await expect(page.locator('#agent-grok')).toBeFocused();
+      await expect(page.locator('#agent-grok')).toHaveAttribute('aria-expanded', 'true');
+      await button(page, 'Overview').click();
+      await button(page, 'Results').click();
+      await expect(dialog.locator('dd')).toHaveText(Array(5).fill('Unknown'));
+      await button(dialog, 'Inspect the tests').click();
+      await expect(page.locator('#idea-map')).toBeFocused();
+      await expect(page.locator('.idea-map')).toContainText('17 of 25');
+      await layout();
+      await button(page, 'Prompt for milestone evidence').click();
+      await expect(page.locator('#SIM-EXP-01')).toBeFocused();
+      await button(page, 'Overview').click();
       await button(page, 'Mission').click();
       await expect(dialog).toContainText('college plans');
       for (const name of ['Strategy & OKRs', 'Portfolio & roadmap', 'Product & engineering', 'AI & learning']) {
@@ -360,6 +385,10 @@ async function checkPlanAndAgents(browser, url) {
       await expect(page.locator('#objective-1-work .work-row')).toHaveCount(3);
       await expect(page.locator('[data-result="1"]')).toContainText('17 of 25');
       await layout();
+      await button(page, 'Overview').click();
+      await button(page, 'Founder journey').click();
+      await expect(dialog).toContainText('6 of 8 · Build it');
+      await button(dialog, 'Back').click();
       await button(page, 'Execution').click();
       await expect(page.locator('.agent-receipt')).toHaveCount(0);
       await button(page, 'Run all local checks').click();
@@ -370,7 +399,7 @@ async function checkPlanAndAgents(browser, url) {
       assert.deepEqual(requests, [], 'Public mode must never contact a runner');
     });
   }
-  console.log('PASS hierarchy, return path, six role checks, disconnected status and reset at 1280 and 320');
+  console.log('PASS eight stages, idea map, 11 roles, hierarchy, return path, six agent checks, disconnected status and reset at 1280 and 320');
 }
 
 async function checkIsolation(browser, url) {

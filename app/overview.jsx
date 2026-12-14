@@ -1,3 +1,4 @@
+import { BusinessResults } from "./founder";
 import { AgentSummary } from "./agents";
 import Loop from "./loop";
 import { DecisionFocus } from "./decision";
@@ -30,6 +31,10 @@ function NorthStar(props) {
         <button className="north-star-button" data-drawer-trigger onClick={() => showResult(props, plan.focus)}>
           See milestone breakdown <Icon name="arrow" size={17}/>
         </button>
+        {!data.recordedOn && <button className="results-link" data-drawer-trigger
+          onClick={() => props.openDrawer({ title: "Business results", source: plan.source, content: <BusinessResults {...props}/> })}>
+          Results <Icon name="arrow" size={16}/>
+        </button>}
         <span>{result.note}</span>
       </div>
     </section>
