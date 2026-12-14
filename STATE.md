@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 17:02 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md)
+**Updated 2026-12-13 17:07 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md)
 
 ## Mission and scope
 Run a one-person company from strategy to outcome. An executive should understand the business, AI work and human decisions in 60 seconds without a narrator.
@@ -9,11 +9,13 @@ Success requires the [six blocking checks](openspec/changes/ivy-1-os-mvp/eval-co
 
 ## Evidence and progress
 - [Spec #1](https://github.com/sirajnazir/ivylevel-os/pull/1) and [Build #2](https://github.com/sirajnazir/ivylevel-os/pull/2) merged Dec 2 PST. [Baseline automation](https://github.com/sirajnazir/ivylevel-os/actions/runs/47028540388) succeeded on `f5f3774b`. The previous open-PR entry was stale.
-- [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3) on `feat/ivy-5-founder-overview` · current build 3/4 = 75% implemented. Count one milestone each for the overview, decision flow, evidence trail and passing build plus browser checks. Baseline checks do not count toward this revision.
+- [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3) on `feat/ivy-5-founder-overview` · build completion **4/4 = 100%** for this UI revision. Count one milestone each for the overview, decision flow, evidence trail and passing build plus browser checks. Baseline checks do not count toward this revision.
 - Implemented the [overview](app/overview.jsx), [decision flow](app/decision.jsx) and [source trail](app/evidence.jsx). Local Next.js production build passed with Node 22.23.2.
-- [First browser run](https://github.com/sirajnazir/ivylevel-os/actions/runs/49188553549) passed 4/6. The summary reached 671px at 1280×800. Fixes address 320px overflow and give the roadmap and build actions exact accessible names. Local Playwright could not start its server (listen EPERM).
-- [Current automation](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) is the authority for the latest revision. Retest includes a direct receipt review and post-decision links.
-- Pending in order: green automation, founder visual and merge decision, independent live review, founder release decision, then measure understanding.
+- [First browser run](https://github.com/sirajnazir/ivylevel-os/actions/runs/49188553549) passed 4/6. Fixed the 320px overflow and gave roadmap and build actions exact accessible names. Local Playwright could not start its server (listen EPERM).
+- [App revision 452842e1](https://github.com/sirajnazir/ivylevel-os/commit/452842e130dc0524ee7ecd415a91ab3f8bf0c5f0) passed [all 6 Playwright checks](https://github.com/sirajnazir/ivylevel-os/actions/runs/49189033905) and [context and privacy CI](https://github.com/sirajnazir/ivylevel-os/actions/runs/49189033885) on Dec 13, 2026 PST. At 1280×800 the last required row ended at 697.25px, within the 704px contract limit.
+- Tested at 1440, 1280, 390 and 320px. The suite includes keyboard focus, promotion/revision/stop, direct receipt review, linked work, snapshot isolation and reset.
+- Current work is the dashboard handoff. [Latest PR checks](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) include any subsequent documentation changes.
+- Pending in order are founder visual and merge review, independent live verification, release review, then measuring 60-second comprehension.
 - Independent live verification for this revision is pending with Bidu / Muse. Founder visual approval, merge, acceptance and release are pending with Siraj.
 - Outcome attainment is unknown. No measured comprehension test, time saved, or live customer outcomes. No app integrations write to external systems. No deployment.
 
