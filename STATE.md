@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 17:33 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
+**Updated 2026-12-13 17:39 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [Approved OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
 
 ## Mission and scope
 Run a one-person company from strategy to outcome. An executive should understand the business, AI work and human decisions in 60 seconds without a narrator.
@@ -8,13 +8,15 @@ Trace the mission through strategy, OKRs, portfolio choices, product and enginee
 
 ## Evidence and progress
 - [Original scope](https://github.com/sirajnazir/ivylevel-os/pull/1) and [initial build](https://github.com/sirajnazir/ivylevel-os/pull/2) merged Dec 2 PST.
-- [Previous PR #3 iteration](https://github.com/sirajnazir/ivylevel-os/actions/runs/49189533106) passed all six checks. The first founder overview, decision flow, evidence trail and automation were complete at 4d46c592.
-- Expanded revision · **4 of 5 build milestones = 80%**. Shared OKR projection, mission-to-learning overview, connected roadmap and agent dashboard are implemented. Fifth milestone is passing the expanded automated browser suite.
-- Local production build passed. The offline render check resolved 92 link targets in 60 views across five mode / decision states. The two mocked [connection tests](tests/agent-runtime.test.js) passed.
-- [First browser run](https://github.com/sirajnazir/ivylevel-os/actions/runs/49191998519) passed 5 of 6 checks. Executive summary ended at 636px. The new navigation test could not find the Mission label. Added explicit accessible names, direct agent links and coverage. Running the full suite again. Next are founder visual review, merge decision, independent live review and release review, in that order.
-- Six assigned roles are visible. Local checks are deterministic and scenario-only. Status is unknown without an authenticated [operator connection](AGENT-CONNECTION.md). No gateway or real model calls are configured.
-- Independent live review is pending with Bidu / Muse. Siraj owns visual review, merge, acceptance and release.
-- Outcomes remain unknown. No timed comprehension study, live student results or business impact measurements. No real-world actions or deployment.
+- **Interface build · 5 of 5 milestones = 100%.** Shared OKR projection, mission-to-learning overview, grouped roadmap with return links, agent dashboard and expanded automated checks. This calculation covers the interface and its checks only.
+- [Browser evaluation](https://github.com/sirajnazir/ivylevel-os/actions/runs/49192560688) on 625bffac passed all six checks and both mocked connection tests. [Context and hygiene](https://github.com/sirajnazir/ivylevel-os/actions/runs/49192560613) passed. The 1280×800 summary ends at 636px. The full mission, agent checks, promotion and reset paths passed at 1280 and 320px after the phone label fix.
+- Local production build passed. Offline rendering checked 60 views, 92 record targets and six direct agent links. No fixture changes. The proposed customer target and two candidate measures are illustrative.
+- Six project roles are visible. Local checks are deterministic. Live status is unknown. The operator must supply an authenticated [agent gateway](AGENT-CONNECTION.md) for real status and draft jobs. The public build makes no calls to agents.
+
+## Current work and decisions
+- Builder handoff · The interface is ready for visual review in [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3). [Current checks and preview packaging](https://github.com/sirajnazir/ivylevel-os/pull/3/checks) are tracked separately. No deployment or release.
+- Next in order · Founder reviews the working mission, proposed OKRs and UI, then decides on merge. Bidu / Muse owns independent live verification after merge. Only the founder accepts and releases.
+- Independent live verification is pending. Live agent availability and actual runs are unknown. Outcome attainment is unknown. No timed comprehension study, live customer lift or business outcome is on record.
 
 ## Locked Decisions (Do Not Re-Litigate Without Siraj)
 - **DEC-001 (Dec 2, 2026):** Decouple Plane 1 into clean-slate public showcase repo `sirajnazir/ivylevel-os` (zero PII, zero coaching IP); keep Plane 2 live ops in private `ivylevel-agentic-automation-v1.0`; keep Plane 3 (AI coaching) HELD.

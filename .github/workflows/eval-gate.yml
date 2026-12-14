@@ -27,3 +27,14 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Check the offline review copy
+        run: |
+          npm run preview:offline
+          node tests/preview.mjs
+      - name: Save the disconnected HTML preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ivylevel-OS
+          path: dist/Ivylevel-OS.html
+          if-no-files-found: error
+          retention-days: 30

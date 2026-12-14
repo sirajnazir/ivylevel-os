@@ -10,6 +10,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
+    "preview:offline": "node scripts/preview.cjs",
     "test:e2e": "node --test tests/agent-runtime.test.js && node sweep.js"
   },
   "dependencies": {
