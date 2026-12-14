@@ -107,8 +107,8 @@ export default function Loop(props) {
       <ol>
         {steps.map(({title,icon},index) =>
           <li key={title}>
-            <button className="step" data-drawer-trigger onClick={() => show(index)}>
-              <Icon name={icon} size={17}/>{title}
+            <button className="step" aria-label={title} data-drawer-trigger onClick={() => show(index)}>
+              <Icon name={icon} size={17}/>{title}<Icon name="arrow" className="step-arrow" size={16}/>
             </button>
           </li>)}
       </ol>

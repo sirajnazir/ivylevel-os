@@ -89,6 +89,35 @@ export function AgentLink({ data, go }) {
   );
 }
 
+export function AgentSummary({ data, go, gatewayEnabled, localChecks = {} }) {
+  if (data.recordedOn) return null;
+  const count = Object.keys(localChecks).length;
+  return (
+    <section className="surface team-summary" aria-labelledby="team-summary-title">
+      <div className="roster-header">
+        <div className="section-intro">
+          <h2 id="team-summary-title">Agent team</h2>
+          <p>{gatewayEnabled ? "Open a role to check live activity." : "Live status unknown · No agent feed connected"}
+            {count > 0 && " · Local checks run " + count + " of " + agents.length}</p>
+        </div>
+        <button className="button secondary" onClick={() => go("execution", "agents", "agent-roster")}>
+          View team &amp; checks <Icon name="arrow" size={16}/>
+        </button>
+      </div>
+      <ul>
+        {agents.map(agent =>
+          <li key={agent.id}>
+            <button onClick={() => go("execution", "agents", "agent-" + agent.id)}>
+              <Icon name={agent.icon} size={17}/>
+              <strong>{agent.name}</strong>
+              <span>{agent.role}</span>
+            </button>
+          </li>)}
+      </ul>
+    </section>
+  );
+}
+
 function observedTime(iso) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "medium" });
 }
@@ -109,7 +138,8 @@ function RecordedRoles({ data, go }) {
 
 function Roster(props) {
   const { go, gatewayEnabled, localChecks = {}, saveChecks } = props;
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState(() =>
+    agents.find(agent => "agent-" + agent.id === props.target)?.id || null);
   const [feed, setFeed] = useState(null);
   const [clock, setClock] = useState(0);
   const [message, setMessage] = useState("");
@@ -198,7 +228,7 @@ function Roster(props) {
           const canRun = status.canRun && !busy && !used.current.has(agent.id + status.observed);
           return (
             <article key={agent.id} className="agent" data-agent={agent.id}>
-              <button className="agent-toggle" aria-controls={"role-" + agent.id} aria-expanded={open}
+              <button className="agent-toggle" id={"agent-" + agent.id} aria-controls={"role-" + agent.id} aria-expanded={open}
                 onClick={() => { setSelected(open ? null : agent.id); setConfirm(null); }}>
                 <span className="agent-icon"><Icon name={agent.icon} size={20}/></span>
                 <strong>{agent.name}{agent.alias && <span> · {agent.alias}</span>}</strong>

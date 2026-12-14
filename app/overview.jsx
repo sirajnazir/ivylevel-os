@@ -1,3 +1,4 @@
+import { AgentSummary } from "./agents";
 import Loop from "./loop";
 import { DecisionFocus } from "./decision";
 import { Icon } from "./icons";
@@ -196,6 +197,7 @@ export default function Overview(props) {
         <Loop {...props}/>
       </div>
       <Trail {...props}/>
+      <AgentSummary {...props}/>
     </>
   );
 }

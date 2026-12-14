@@ -280,6 +280,7 @@ svg { flex-shrink: 0 }
 .loop li { flex: auto; display: flex; align-items: center; gap: 6px }
 .loop li:not(:last-child)::after { content: "→"; color: #968c91; flex: 1; text-align: center }
 .step { justify-content: center; flex: auto; padding-inline: 8px; border-radius: 10px; font-size: 14px; font-weight: 600; background: #fff; border: 1px solid var(--line) }
+.step-arrow { display: none }
 .step:hover { border-color: #b495a4 }
 .legend span:first-child svg { color: #7255ae }
 .legend span:last-child svg, .step svg { color: var(--berry) }
@@ -448,7 +449,7 @@ svg { flex-shrink: 0 }
   .attention-contract { letter-spacing: -.03em }
   .loop ol { grid-template-columns: minmax(0,1fr); gap: 6px }
   .step { justify-content: start; padding: 10px 14px }
-  .step::after { content: "→"; margin-left: auto }
+  .step-arrow { display: block; margin-left: auto }
   .legend { flex-wrap: wrap; gap: 5px 12px }
   .legend span { gap: 4px }
   .lifecycle { padding: 18px; margin-top: 18px }
@@ -462,7 +463,8 @@ svg { flex-shrink: 0 }
 }
 @media (max-width: 580px) {
   .mode-option svg, .objective-label span svg, .objective-label button svg { display: none }
-  .result-kicker span { display: none }
+  .result-kicker { gap: 4px 8px }
+  .result-kicker span { padding-left: 8px }
   .result-footer { gap: 0 10px; margin-top: 6px }
   .result-footer > span { display: none }
   #overview .workspace-heading { text-wrap: pretty }
@@ -493,6 +495,7 @@ svg { flex-shrink: 0 }
   .brand { font-size: 19px }
   .topbar-inner { gap: 4px }
   .north-star { padding-inline: 15px }
+  .result-kicker span { padding: 0; border: 0; flex-basis: 100% }
   .north-star-value strong { font-size: 46px }
   .drawer-body { padding-inline: 14px }
 }

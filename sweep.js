@@ -298,6 +298,7 @@ async function checkPlanAndAgents(browser, url) {
         });
         assert.deepEqual(violations, { overflow: false, small: [] });
       };
+      console.log('Checking mission, roadmap and agents at', viewport.width);
       await button(page, 'Mission').click();
       await expect(dialog).toContainText('college plans');
       for (const name of ['Strategy & OKRs', 'Portfolio & roadmap', 'Product & engineering', 'AI & learning']) {
@@ -323,6 +324,10 @@ async function checkPlanAndAgents(browser, url) {
       await button(page, 'Roadmap · Student progress').click();
       await expect(page.locator('#roadmap-evidence-review')).toBeFocused();
       await expect(page.locator('#roadmap-evidence-review')).toHaveAttribute('aria-expanded','true');
+      await button(page, 'Overview').click();
+      await page.locator('.team-summary').getByRole('button', { name: /Gemini/ }).click();
+      await expect(page.locator('#agent-gemini')).toBeFocused();
+      await expect(page.locator('#agent-gemini')).toHaveAttribute('aria-expanded','true');
       await button(page, 'Overview').click();
       await button(page, 'Agents · 6').click();
       await expect(page.locator('#agent-roster')).toBeFocused();

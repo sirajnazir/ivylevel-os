@@ -209,7 +209,7 @@ function Build({ data, execution, promotion, openDrawer, go }) {
         </section>
         <section className="surface op-panel" aria-labelledby="contribution-credits">
           <div className="op-panel-heading">
-            <h3 id="contribution-credits">Contribution Credits</h3>
+            <h3 id="contribution-credits" tabIndex={-1}>Contribution Credits</h3>
             <AgentLink data={data} go={go}/>
           </div>
           <dl className="op-credits">
