@@ -1,93 +1,170 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import { reviewPilot, ChangeImpact, verdictLabels } from "./decision";
-import { Fragment, useEffect, useState } from "react";
+import { Icon } from "./icons";
+import { portfolioChoice, RoadmapLink, showResult } from "./okrs";
 
-const roadmapColumns = [
-  ["Horizon", "horizon"],
-  ["Goal", "goal"],
-  ["Capability", "capability"],
-  ["Increment", "increment"],
-  ["Build / Run / Outcome", "stage"],
-];
+function ObjectiveResult({ objective, props }) {
+  const { result } = objective;
+  return (
+    <button className="kr-summary" data-drawer-trigger data-result={objective.number}
+      onClick={() => showResult(props, objective)} aria-label={"Inspect result for " + objective.short}>
+      <span>
+        <span className="kr-kicker">{result.scope}</span>
+        <strong>{result.label}</strong>
+      </span>
+      <span className="kr-readout">
+        <strong>{result.value}</strong>
+        {result.percent != null && <span className="kr-meter"><span style={{width: result.percent + "%"}}/></span>}
+        <span>{result.note}</span>
+      </span>
+      <Icon name="angle" size={17}/>
+    </button>
+  );
+}
 
-function Roadmap({ items, target, go }) {
-  const [expanded, setExpanded] = useState(() => new Set(target ? [target] : []));
+function ItemDetails({ item, objective, props }) {
+  const { plan, data, go, promoted } = props;
+  const related = plan.objectives.filter(obj => obj.id !== objective.id && item.supports.includes(obj.goal));
+  const pilot = promoted && item.id === data.strategy.promotion?.roadmapItem.id;
+  const routes = [];
+  if (item.link) routes.push([item.link.label, ...item.link.route]);
+  if (pilot) routes.push(["Follow the pilot", "execution", "build", "linked-build"]);
+  if (item.id === "roadmap-customer-progress" && !data.recordedOn) {
+    routes.push(["See the experiment", "strategy", "experiments", data.strategy.promotion.experimentId]);
+  }
+  return (
+    <div className="item-details">
+      <p>{item.detail}</p>
+      {routes.length > 0 && <div className="item-actions">
+        {routes.map(([label, workspace, tab, id]) => (
+          <button className="button secondary" key={label} onClick={() => go(workspace, tab, id, item.id)}>
+            {label} <Icon name="arrow" size={16}/>
+          </button>
+        ))}
+      </div>}
+      {related.length > 0 && <div className="related-objectives">
+        Also supports
+        {related.map(obj => <button key={obj.id} onClick={() => go("strategy", "roadmap", obj.id)}>
+          {obj.short} <Icon name="diagonal" size={14}/>
+        </button>)}
+      </div>}
+    </div>
+  );
+}
 
-  useEffect(() => {
-    if (target) setExpanded((current) => new Set([...current, target]));
-  }, [target]);
-
+function Roadmap(props) {
+  const { plan, target } = props;
+  const picked = plan.parentOf(target) || plan.objectives.find(obj => obj.id === target);
+  const [expanded, setExpanded] = useState(() => new Set([picked?.id || plan.focus.id]));
+  const [detail, setDetail] = useState(target);
+  const allOpen = expanded.size === plan.objectives.length;
   function toggle(id) {
-    setExpanded((current) => {
-      const next = new Set(current);
+    setExpanded(previous => {
+      const next = new Set(previous);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
   }
-
   return (
     <section className="strategy-content" aria-labelledby="roadmap-heading">
-      <div className="section-intro">
-        <h2 id="roadmap-heading">Company roadmap</h2>
-        <p>See how each increment supports company goals and what it delivers.</p>
+      <section className="portfolio surface" aria-label="Mission and investment choice">
+        <div>
+          <span className="eyebrow">{props.data.recordedOn ? "Recorded strategy" : "Working mission"}</span>
+          <h3>{plan.mission}</h3>
+          <p>{plan.strategy}</p>
+        </div>
+        <div>
+          <span className="eyebrow">Portfolio · {props.data.strategy.capacity.committed} of {props.capacity} slots committed</span>
+          <p>{portfolioChoice(props)}</p>
+          <button className="roadmap-link" onClick={() => props.go("strategy", "priorities", "delivery-capacity")}>
+            Inspect capacity <Icon name="arrow" size={16}/>
+          </button>
+        </div>
+      </section>
+      <div className="roadmap-heading">
+        <div>
+          <h2 id="roadmap-heading">Objectives &amp; key results</h2>
+          <p>{plan.items.length} roadmap items · {plan.capabilityCount} capabilities</p>
+        </div>
+        <button className="button quiet" onClick={() => setExpanded(allOpen ? new Set() : new Set(plan.objectives.map(obj => obj.id)))}>
+          {allOpen ? "Collapse all" : "Expand all"}
+        </button>
       </div>
       <div className="surface strategy-roadmap">
-        <table role="table">
-          <thead role="rowgroup">
+        <table aria-label="Company roadmap by objective and key result" role="table">
+          <thead className="sr-only" role="rowgroup">
             <tr role="row">
-              {roadmapColumns.map(([label, key]) => <th key={key} scope="col" role="columnheader">{label}</th>)}
+              {["Roadmap item", "Horizon", "Work stage"].map(title => <th role="columnheader" scope="col" key={title}>{title}</th>)}
             </tr>
           </thead>
-          <tbody role="rowgroup">
-            {items.map((item) => {
-              const isOpen = expanded.has(item.id);
-
-              return (
-                <Fragment key={item.id}>
-                  <tr className="strategy-roadmap-row" role="row">
-                    {roadmapColumns.map(([label, key]) => (
-                      <td key={key} role="cell">
-                        <span className="strategy-mobile-label" aria-hidden="true">{label}</span>
-                        {key === "increment" ? (
-                          <button
-                            id={item.id}
-                            className="strategy-row-toggle"
-                            type="button"
-                            aria-expanded={isOpen}
-                            aria-controls={item.id + "-details"}
-                            onClick={() => toggle(item.id)}
-                          >
-                            {item.increment}
-                            <span className="strategy-toggle-icon" aria-hidden="true">{isOpen ? "−" : "+"}</span>
-                          </button>
-                        ) : (
-                          <span className={key === "horizon" ? "tag strategy-horizon" : undefined}>{item[key]}</span>
-                        )}
-                      </td>
-                    ))}
+          {plan.objectives.map(objective => {
+            const open = expanded.has(objective.id);
+            const bodyId = objective.id + "-work";
+            return (
+              <Fragment key={objective.id}>
+                <tbody role="rowgroup" className="objective-header">
+                  <tr role="row">
+                    <th colSpan={3} role="rowheader">
+                      <button className="objective-toggle" id={objective.id} aria-expanded={open} aria-controls={bodyId}
+                        onClick={() => toggle(objective.id)}>
+                        <span className="objective-number">O{objective.number}</span>
+                        <span className="objective-name">{objective.title}</span>
+                        <span className="objective-count">{objective.rows.length} {objective.rows.length === 1 ? "item" : "items"}</span>
+                        <span className={"horizon " + objective.horizon.toLowerCase()}>{objective.horizon}</span>
+                        <Icon name={open ? "down" : "angle"} size={18}/>
+                      </button>
+                    </th>
                   </tr>
-                  <tr className="strategy-roadmap-detail" id={item.id + "-details"} role="row" hidden={!isOpen}>
-                    <td colSpan={roadmapColumns.length} role="cell">
-                      <p>{item.detail}</p>
-                      <div className="strategy-tags">
-                        <strong>Supports</strong>
-                        {item.supports.map((goal) => <span className="tag" key={goal}>{goal}</span>)}
-                      </div>
-                      {item.link && (
-                        <button className="button quiet" type="button" onClick={() => go(...item.link.route)}>
-                          {item.link.label}
-                        </button>
-                      )}
+                </tbody>
+                <tbody id={bodyId} role="rowgroup" aria-labelledby={objective.id} hidden={!open} className="objective-body">
+                  <tr role="row">
+                    <td colSpan={3} role="cell">
+                      <ObjectiveResult objective={objective} props={props}/>
                     </td>
                   </tr>
-                </Fragment>
-              );
-            })}
-          </tbody>
+                  {objective.products.map(([product, rows]) => (
+                    <Fragment key={product}>
+                      <tr role="row" className="capability-row">
+                        <th colSpan={3} role="rowheader">
+                          <div><Icon name="product" size={17}/><span>Product &amp; service</span><strong>{product}</strong></div>
+                        </th>
+                      </tr>
+                      {rows.map(item => {
+                        const isOpen = detail === item.id;
+                        const [stage, description] = item.stage.split(" · ");
+                        return (
+                          <Fragment key={item.id}>
+                            <tr role="row" className="work-row">
+                              <td role="cell">
+                                <button id={item.id} className="work-toggle" aria-expanded={isOpen}
+                                  aria-controls={item.id + "-details"} onClick={() => setDetail(isOpen ? null : item.id)}>
+                                  <Icon name={isOpen ? "down" : "angle"} size={16}/>
+                                  <span>{item.increment}</span>
+                                </button>
+                              </td>
+                              <td role="cell"><span className={"horizon " + item.horizon.toLowerCase()}>{item.horizon}</span></td>
+                              <td role="cell"><strong>{stage}</strong>{description && <span> · {description}</span>}</td>
+                            </tr>
+                            <tr id={item.id + "-details"} role="row" hidden={!isOpen} className="work-detail">
+                              <td role="cell" colSpan={3}>
+                                <ItemDetails item={item} objective={objective} props={props}/>
+                              </td>
+                            </tr>
+                          </Fragment>
+                        );
+                      })}
+                    </Fragment>
+                  ))}
+                </tbody>
+              </Fragment>
+            );
+          })}
         </table>
       </div>
+      <p className="evidence-source">{plan.source} · Each item counts once under its primary objective.</p>
     </section>
   );
 }
@@ -99,8 +176,9 @@ function Experiments(props) {
   return (
     <section className="strategy-content" aria-labelledby="experiments-heading">
       <div className="section-intro">
+        {scenario && <RoadmapLink plan={props.plan} go={go} itemId="roadmap-customer-progress"/>}
         <h2 id="experiments-heading">Ideas &amp; experiments</h2>
-        <p>{scenario ? "Review the evidence before committing delivery capacity." : "Experiment outcomes preserved in this snapshot."}</p>
+        <p>{scenario ? "Can a prompt help reviewers catch missing evidence sooner?" : "Experiment outcomes preserved in this snapshot."}</p>
       </div>
       <div className="strategy-experiments">
         {experiments.map((experiment) => {
@@ -281,6 +359,9 @@ function Priorities({ strategy, scenario, promoted, capacity, setCapacity, openD
               <span className="strategy-record-id">{promotion.incrementId}</span>
               <h4>{promotion.title}</h4>
               <p>Displaces {promotion.displacedTitle.toLowerCase()} <strong>{promotion.displacedId}</strong> for one slot.</p>
+              <button className="button secondary" type="button" onClick={() => go("strategy", "roadmap", promotion.roadmapItem.id)}>
+                Open on roadmap <Icon name="arrow" size={16}/>
+              </button>
               <button className="button quiet" type="button" onClick={() => go("decisions", "history", promotion.decisionId)}>
                 See promotion decision
               </button>
@@ -319,9 +400,6 @@ export default function Strategy(props) {
     );
   }
 
-  const roadmap = scenario && promoted
-    ? [...strategy.roadmap.slice(0, 1), strategy.promotion.roadmapItem, ...strategy.roadmap.slice(1)]
-    : strategy.roadmap;
-
-  return <Roadmap key={mode} items={roadmap} target={target} go={go} />;
+  // Remount on a new destination, including links between objectives in this view.
+  return <Roadmap key={target || "roadmap"} {...props}/>;
 }

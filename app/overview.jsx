@@ -1,113 +1,121 @@
+import Loop from "./loop";
 import { DecisionFocus } from "./decision";
 import { Icon } from "./icons";
 import { AIWork, inspectContract, Status } from "./operations";
+import { showResult } from "./okrs";
 import Summit from "./summit";
 
-function NorthStar({ data, openDrawer, go }) {
-  const { original, achieved, countingRule, milestones } = data.overview.northStar;
-  const progress = Math.round(100 * achieved / original);
-
-  function showMilestones() {
-    openDrawer({
-      title: "Milestone breakdown",
-      content: (
-        <>
-          <p className="eyebrow">{achieved} of {original} · {progress}% complete</p>
-          <p>{countingRule}</p>
-          <dl className="detail-list milestones">
-            {milestones.map(({ label, completed, total }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{completed} of {total}</dd>
-                <progress aria-label={label} value={completed} max={total}/>
-              </div>
-            ))}
-          </dl>
-          <p className="muted">Source · {data.recordedOn ? "Snapshot fixture" : "Illustrative milestones"} · Dec 2, 2026</p>
-          <button className="button secondary" onClick={() => go("strategy", "roadmap", "roadmap-customer-progress")}>
-            Open customer progress on the roadmap <Icon name="arrow" size={16}/>
-          </button>
-        </>
-      ),
-    });
-  }
-
+function NorthStar(props) {
+  const { data, plan } = props;
+  const { original, achieved } = data.overview.northStar;
+  const { result } = plan.focus;
   return (
     <section aria-labelledby="north-star-title" className="north-star">
       <Summit/>
-      <h2 id="north-star-title"><Icon name="star" size={19}/> Customer North Star</h2>
+      <div className="result-kicker">
+        <h2 id="north-star-title"><Icon name="star" size={18}/> Customer North Star</h2>
+        <span>{data.recordedOn ? "Recorded result" : "Key result"}</span>
+      </div>
       <div className="north-star-value">
-        <strong>{progress}%</strong>
-        <p>{achieved} of {original} original agreed milestones</p>
+        <strong>{result.percent == null ? "—" : result.percent + "%"}</strong>
+        <p>{result.value} agreed milestones verified</p>
       </div>
-      <div className="milestone-bar" role="meter" aria-label="Milestone completion" aria-valuemin={0} aria-valuenow={achieved} aria-valuemax={original}>
-        {Array.from({length: original}, (_, i) => <span key={i} className={i < achieved ? "lit" : undefined}/>)}
+      {result.percent != null && (
+        <div className="milestone-bar" role="meter" aria-label="Milestone completion" aria-valuemin={0} aria-valuenow={achieved} aria-valuemax={original}>
+          {Array.from({length: original}, (_, i) => <span key={i} className={i < achieved ? "lit" : undefined}/>)}
+        </div>
+      )}
+      <div className="result-footer">
+        <button className="north-star-button" data-drawer-trigger onClick={() => showResult(props, plan.focus)}>
+          See milestone breakdown <Icon name="arrow" size={17}/>
+        </button>
+        <span>{result.note}</span>
       </div>
-      <button className="north-star-button" data-drawer-trigger onClick={showMilestones}>
-        See milestone breakdown <Icon name="arrow" size={17}/>
-      </button>
     </section>
   );
 }
 
-function Metrics({ data, promoted, capacity, openDrawer, go }) {
+function SummaryLinks({ items, go }) {
+  return (
+    <ul className="summary-links">
+      {items.map(({ id, label, caption }) => (
+        <li key={id}>
+          <button onClick={() => go("strategy", "roadmap", id)}>
+            <span><strong>{label}</strong><small>{caption}</small></span>
+            <Icon name="angle" size={17}/>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Metrics({ data, plan, promoted, capacity, openDrawer, go }) {
   const { metrics } = data.overview;
-  const { roadmap, promotion } = data.strategy;
-  const items = promoted ? [...roadmap, promotion.roadmapItem] : roadmap;
-  const activeGoals = new Set(items.filter(({ horizon }) => horizon === "Now").map(({ goal }) => goal));
-  const capabilities = new Set(items.map(({ capability }) => capability));
-  const stages = ["Build", "Run", "Outcome"].map(stage =>
-    [stage, items.filter(item => item.stage.startsWith(stage)).length]);
+  const { focus, items, active, objectives, capabilityCount } = plan;
+  const { promotion } = data.strategy;
+  const now = promoted ? promotion.roadmapItem : focus.rows.find(row => row.id === "roadmap-customer-progress");
   const committed = data.strategy.capacity.committed;
+  const deliveryCount = metrics.delivery.value + Number(promoted);
   const cards = [
     {
-      key: "business", title: "Business", value: activeGoals.size, unit: "active goal",
-      summary: [...activeGoals].join(", "),
-      more: capabilities.size + " capabilities across the roadmap.",
+      key: "business", title: "Business", value: now.increment,
+      summary: "Now on the roadmap", heading: "Company objectives",
+      content: (
+        <>
+          <p>{active.length} active · {objectives.length - active.length} planned. An objective is active when it has work in “Now”.</p>
+          <SummaryLinks go={go} items={objectives.map(obj => ({
+            id: obj.id, label: obj.title, caption: obj.horizon + " · " + obj.rows.length + (obj.rows.length === 1 ? " roadmap item" : " roadmap items"),
+          }))}/>
+        </>
+      ),
     },
     {
-      key: "product", title: "Product & service", value: items.length, unit: "roadmap items",
-      summary: stages.map(([label, count]) => label + " " + count).join("  ·  "),
-      more: items.map(item => item.increment).join(" · "),
+      key: "product", title: "Product & service", value: now.capability,
+      summary: focus.rows.length + (focus.rows.length === 1 ? " linked change" : " linked changes"), heading: "Product roadmap",
+      content: (
+        <>
+          <p className="eyebrow">{focus.title}</p>
+          <SummaryLinks go={go} items={focus.rows.map(row => ({
+            id: row.id, label: row.increment, caption: row.horizon + " · " + row.stage,
+          }))}/>
+          <p className="muted">Across all objectives · {items.length} roadmap items in {capabilityCount} capabilities.</p>
+        </>
+      ),
     },
     {
-      key: "delivery", title: "Execution", value: metrics.delivery.value + Number(promoted), unit: "delivery items",
+      key: "delivery", title: "Execution",
+      value: promoted ? "Draft the pilot spec" : data.execution.title,
       summary: committed + " of " + capacity + " slots committed" + (committed > capacity ? " · Over capacity" : ""),
-      more: promoted ? "The pilot takes the dashboard polish slot. Work items and available slots are counted separately." : metrics.delivery.summary,
+      heading: "Execution details",
+      content: (
+        <>
+          <p className="eyebrow">{deliveryCount} delivery items across the company</p>
+          <p>{promoted ? "The pilot takes the slot for dashboard polish. Its effect on verified milestones is still unknown." : data.execution.summary}</p>
+          <button className="button secondary" onClick={() => promoted
+            ? go("execution", "build", "linked-build", now.id)
+            : go("execution", "run", "case-path", now.id)}>
+            {promoted ? "See planned pilot" : "Review milestone evidence"} <Icon name="arrow" size={16}/>
+          </button>
+          <button className="button quiet" onClick={() => go("strategy", "priorities", "delivery-capacity")}>See capacity</button>
+        </>
+      ),
     },
   ];
+
   return (
-    <section aria-label="Supporting metrics" className="macro-row">
-      {cards.map(({ key, title, value, unit, summary, more }) => {
-        const metric = metrics[key];
-        return (
-          <article className={"surface macro-card " + key} data-macro-card key={key}>
-            <h2><span className="icon-well"><Icon name={key === "delivery" ? "execution" : key} size={19}/></span>{title}</h2>
-            <p className="macro-value"><strong>{value}</strong> {unit}</p>
-            <p className="macro-summary">
-              {key === "delivery" && <span aria-hidden="true" className="slot-meter">
-                {Array.from({length:capacity}, (_,i) => <span key={i} className={i < committed ? "lit" : undefined}/>)}
-              </span>}
-              {summary}
-            </p>
-            <button className="metric-link" data-drawer-trigger aria-label={"View " + title.toLowerCase() + " details"}
-              onClick={() => openDrawer({
-                title: title + " details",
-                content: (
-                  <>
-                    <p className="eyebrow">{value} {unit}</p>
-                    <p>{metric.detail}</p>
-                    <p>{more}</p>
-                    <button className="button secondary" onClick={() => go(...metric.destination)}>
-                      {metric.action} <Icon name="arrow" size={16}/>
-                    </button>
-                    {key === "delivery" && <button className="button quiet" onClick={() => go("strategy", "priorities", "delivery-capacity")}>See capacity</button>}
-                  </>
-                ),
-              })}><Icon name="diagonal" size={18}/></button>
-          </article>
-        );
-      })}
+    <section aria-label="From the roadmap to execution" className="surface macro-row">
+      {cards.map(({ key, title, value, summary, heading, content }) => (
+        <article className={"macro-card " + key} data-macro-card key={key}>
+          <h2><span className="icon-well"><Icon name={key === "delivery" ? "execution" : key === "business" ? "map" : key} size={18}/></span>{title}</h2>
+          <p className="macro-value">{value}</p>
+          <p className="macro-summary">{summary}</p>
+          <button className="metric-link" data-drawer-trigger aria-label={"View " + title.toLowerCase() + " details"}
+            onClick={() => openDrawer({ title: heading, content: <>{content}<p className="evidence-source">{plan.source}</p></> })}>
+            <Icon name="diagonal" size={17}/>
+          </button>
+        </article>
+      ))}
     </section>
   );
 }
@@ -143,39 +151,6 @@ function Attention({ data, openDrawer, go }) {
           </button>
         ))}
       </div>
-    </section>
-  );
-}
-
-function Loop({ data, go, verdict }) {
-  const stages = [
-    ["Discover", "ai", "strategy", "roadmap", "roadmap-customer-progress"],
-    ["Test", "ai", "strategy", "experiments", data.strategy.experiments[0].id],
-    ["Decide", "human", "decisions", verdict ? "history" : "judgment", verdict ? data.strategy.promotion.decisionId : data.recordedOn ? "decision-ready" : "founder-pilot"],
-    ["Spec", "human", "execution", "build", "pipeline-1"],
-    ["Build", "ai", "execution", "build", "pipeline-2"],
-    ["Verify", "shield", "execution", "build", "pipeline-4"],
-    ["Release", "human", "execution", "build", "pipeline-5"],
-    ["Learn", "ai", "decisions", "changes", "learning-records"],
-  ];
-  return (
-    <section className="loop" aria-label="Operating loop">
-      <div className="loop-intro">
-        <h2>How work moves</h2>
-        <div className="legend">
-          <span><Icon name="ai" size={16}/> AI agent</span>
-          <span><Icon name="human" size={16}/> Founder</span>
-          <span><Icon name="shield" size={16}/> Independent reviewer</span>
-        </div>
-      </div>
-      <ol>
-        {stages.map(([label, owner, ...target]) =>
-          <li key={label}>
-            <button className={"step " + owner} onClick={() => go(...target)}>
-              <Icon name={owner} size={17}/>{label}
-            </button>
-          </li>)}
-      </ol>
     </section>
   );
 }

@@ -31,7 +31,7 @@ export function decisionRecord(promotion, verdict) {
   };
 }
 
-export function reviewPilot({ data, capacity, decide, openDrawer }) {
+export function reviewPilot({ data, capacity, decide, openDrawer, plan }) {
   const { promotion, capacity: load } = data.strategy;
   openDrawer({
     title: "Ask for proof at each milestone?",
@@ -45,6 +45,7 @@ export function reviewPilot({ data, capacity, decide, openDrawer }) {
           <span>Take on<strong>Evidence pilot</strong></span>
         </div>
         <p>{promotion.guardrail}</p>
+        <p><strong>Key result · {plan.focus.result.value}</strong> verified. Starting a pilot leaves this count unchanged.</p>
         <details className="decision-details">
           <summary>Show the work and capacity</summary>
           <ChangeImpact promotion={promotion} capacity={capacity} committed={load.committed}/>

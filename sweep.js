@@ -18,7 +18,7 @@ const snapshot = 'Recorded snapshot';
 const workspaces = [
   ['Overview', []],
   ['Strategy', ['Company roadmap', 'Ideas & experiments', 'Priorities & capacity']],
-  ['Execution', ['Run', 'Build', 'Journey map']],
+  ['Execution', ['Run', 'Build', 'Agents', 'Journey map']],
   [/^Decisions(?: & Learning)?$/, ['For judgment', 'Decisions and why', 'Design choices', 'What changed']],
 ];
 const controls = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=switch]';
@@ -279,7 +279,97 @@ async function checkDecisionPaths(browser, url) {
   }
 }
 
+async function checkPlanAndAgents(browser, url) {
+  for (const viewport of [viewportSizes[1], viewportSizes[3]]) {
+    await withPage(browser, url, viewport, async (page) => {
+      const main = page.getByRole('main');
+      const dialog = page.getByRole('dialog');
+      const requests = [];
+      page.on('request', request => {
+        if (request.url().includes('/api/plane-1/agents')) requests.push(request.method());
+      });
+      const layout = async () => {
+        const violations = await main.evaluate((root) => {
+          const small = [...root.querySelectorAll('button')].filter(el => {
+            const { width, height } = el.getBoundingClientRect();
+            return width > 0 && height > 0 && (width < 44 || height < 44 || parseFloat(getComputedStyle(el).fontSize) < 14);
+          });
+          return { overflow: root.scrollWidth > root.clientWidth, small: small.map(el => el.textContent) };
+        });
+        assert.deepEqual(violations, { overflow: false, small: [] });
+      };
+      await button(page, 'Mission').click();
+      await expect(dialog).toContainText('college plans');
+      for (const name of ['Strategy & OKRs', 'Portfolio & roadmap', 'Product & engineering', 'AI & learning']) {
+        await button(dialog, 'Next · ' + name).click();
+        await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible();
+      }
+      await expect(dialog).toContainText('SIM-EVAL-02');
+      await button(dialog, 'Revisit strategy').click();
+      await expect(dialog).toContainText('17 of 25');
+      await button(dialog, 'Open this objective').click();
+      await expect(page.locator('#objective-1')).toBeFocused();
+      await button(page, 'Expand all').click();
+      await expect(main.locator('.work-row:visible')).toHaveCount(6);
+      await expect(main.locator('[data-result="2"]')).toContainText('18 of 20');
+      await expect(main.locator('[data-result="3"]')).toContainText('Unknown');
+      await layout();
+      await button(page, 'Collapse all').click();
+      await expect(main.locator('.work-row:visible')).toHaveCount(0);
+      await page.locator('#objective-1').click();
+      await page.locator('#roadmap-evidence-review').click();
+      await button(page, 'Inspect case evidence').click();
+      await expect(button(page, 'Inspect AI work')).toBeFocused();
+      await button(page, 'Roadmap · Student progress').click();
+      await expect(page.locator('#roadmap-evidence-review')).toBeFocused();
+      await expect(page.locator('#roadmap-evidence-review')).toHaveAttribute('aria-expanded','true');
+      await button(page, 'Overview').click();
+      await button(page, 'Agents · 6').click();
+      await expect(page.locator('#agent-roster')).toBeFocused();
+      await expect(main.locator('[data-agent]')).toHaveCount(6);
+      for (const row of await main.locator('[data-agent]').all()) {
+        await expect(row.locator('.live-state')).toContainText('Unknown');
+        await row.locator('.agent-toggle').click();
+        await expect(button(row, 'Run live')).toBeDisabled();
+        await layout();
+      }
+      await button(page, 'Run local check').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(1);
+      await button(page, 'Run all local checks').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(6);
+      await expect(page.locator('[data-agent="gemini"] .agent-receipt')).toContainText('Completed draft, Review receipt');
+      await layout();
+      await button(page, snapshot).click();
+      await button(page, 'Execution').click();
+      await button(page, 'Agents').click();
+      await expect(main).toContainText('Recorded roles');
+      await expect(main).not.toContainText('SIM-');
+      await expect(button(page, 'Run all local checks')).toHaveCount(0);
+      await button(page, scenario).click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(6);
+      await button(page, 'Overview').click();
+      await button(page, 'Review decision').click();
+      await button(dialog, 'Promote experiment').click();
+      await button(page, 'Open on roadmap').click();
+      await expect(page.locator('#roadmap-evidence-pilot')).toBeFocused();
+      await expect(page.locator('#objective-1-work .work-row')).toHaveCount(3);
+      await expect(page.locator('[data-result="1"]')).toContainText('17 of 25');
+      await layout();
+      await button(page, 'Execution').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(0);
+      await button(page, 'Run all local checks').click();
+      await expect(page.locator('[data-agent="claude-code"] .agent-receipt')).toContainText('replaces dashboard polish');
+      await button(page, 'Reset scenario').click();
+      await button(page, 'Agents · 6').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(0);
+      assert.deepEqual(requests, [], 'Public mode must never contact a runner');
+    });
+  }
+  console.log('PASS hierarchy, return path, six role checks, disconnected status and reset at 1280 and 320');
+}
+
 async function checkIsolation(browser, url) {
+  await checkPlanAndAgents(browser, url);
   await checkDecisionPaths(browser, url);
   await withPage(browser, url, viewportSizes[1], async (page) => {
     const main = page.getByRole('main');

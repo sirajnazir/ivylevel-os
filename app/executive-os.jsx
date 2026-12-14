@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Execution, Decisions } from "./operations";
 import { Icon, Logo } from "./icons";
 import { About, Sources } from "./evidence";
+import { companyPlan } from "./okrs";
+import { AgentLink } from "./agents";
 import Overview from "./overview";
 import Strategy from "./strategy";
 
@@ -27,7 +29,7 @@ const WORKSPACES = {
   },
   execution: {
     title: "Execution",
-    tabs: { run: "Run", build: "Build", journey: "Journey map" },
+    tabs: { run: "Run", build: "Build", agents: "Agents", journey: "Journey map" },
     Panel: Execution,
   },
   decisions: {
@@ -48,6 +50,7 @@ function initialView(data) {
     workspace: "overview",
     tabs: { strategy: "roadmap", execution: "run", decisions: "judgment" },
     verdict: null,
+    localChecks: {},
     capacity: data.capacity,
   };
 }
@@ -107,7 +110,7 @@ function Drawer({ drawer, close, mode }) {
   );
 }
 
-export default function ExecutiveOS({ modes }) {
+export default function ExecutiveOS({ modes, gatewayEnabled = false }) {
   const [mode, setMode] = useState(SCENARIO);
   const [modeViews, setModeViews] = useState(() => ({
     [SCENARIO]: initialView(modes[SCENARIO]),
@@ -119,6 +122,8 @@ export default function ExecutiveOS({ modes }) {
   const data = modes[mode];
   const view = modeViews[mode];
   const { title, tabs, Panel } = WORKSPACES[view.workspace];
+  const promoted = view.verdict === "promote";
+  const plan = useMemo(() => companyPlan(data, promoted), [data, promoted]);
 
   useEffect(() => {
     if (!focusRequest) return;
@@ -138,13 +143,14 @@ export default function ExecutiveOS({ modes }) {
     }));
   }
 
-  function go(workspace, tab, target) {
+  function go(workspace, tab, target, origin) {
     updateView((previous) => ({
       workspace,
       tabs: tab ? { ...previous.tabs, [workspace]: tab } : previous.tabs,
     }));
+    opener.current = null;
     setDrawer(null);
-    setFocusRequest(target ? { id: target } : null);
+    setFocusRequest(target ? { id: target, origin } : null);
     if (!target) window.scrollTo(0, 0);
   }
 
@@ -178,11 +184,18 @@ export default function ExecutiveOS({ modes }) {
     mode,
     openDrawer,
     go,
-    promoted: view.verdict === "promote",
+    promoted,
+    plan,
+    origin: focusRequest?.origin,
+    gatewayEnabled,
+    localChecks: view.localChecks,
+    saveChecks: (checks) => {
+      if (mode === SCENARIO) updateView(previous => ({ localChecks: { ...previous.localChecks, ...checks } }));
+    },
     verdict: view.verdict,
     decide: (verdict, destination) => {
       if (mode !== SCENARIO) return;
-      updateView(() => ({ verdict }));
+      updateView(() => ({ verdict, localChecks: {} }));
       go(...destination);
     },
     capacity: view.capacity,
@@ -227,7 +240,7 @@ export default function ExecutiveOS({ modes }) {
             </nav>
             <div className="utilities">
               <button className="sources" type="button" data-drawer-trigger aria-label="Data sources" title="Data sources"
-                onClick={() => openDrawer({ title: "Data sources", content: <Sources data={data} go={go}/> })}>
+                onClick={() => openDrawer({ title: "Data sources", content: <Sources data={data} go={go} gatewayEnabled={mode === SCENARIO && gatewayEnabled}/> })}>
                 <Icon name="database" size={18}/><span>Sources</span>
               </button>
               <button className="byline" data-drawer-trigger type="button" onClick={() =>
@@ -242,8 +255,14 @@ export default function ExecutiveOS({ modes }) {
             <div>
               {Panel ? <h1 className="workspace-heading">{title}</h1> : (
                 <>
-                  <h2 className="workspace-heading">Company overview</h2>
-                  <p>One founder and AI agents running a college coaching business.</p>
+                  <div className="objective-label">
+                    <span><Icon name="target" size={17}/> Company objective</span>
+                    <button onClick={() => go("strategy", "roadmap", plan.focus.id)}>
+                      All OKRs <Icon name="arrow" size={15}/>
+                    </button>
+                    <AgentLink data={data} go={go}/>
+                  </div>
+                  <h2 className="workspace-heading" data-company-objective>{plan.focus.title}</h2>
                 </>
               )}
             </div>
@@ -283,11 +302,11 @@ export default function ExecutiveOS({ modes }) {
                 key={mode + ":" + view.workspace}
                 tab={view.tabs[view.workspace]}
                 setCapacity={(capacity) => {
-                  if (mode === SCENARIO) updateView(() => ({ capacity }));
+                  if (mode === SCENARIO) updateView(() => ({ capacity, localChecks: {} }));
                 }}
               />
             </>
-          ) : <Overview {...props} />}
+          ) : <Overview {...props} key={mode} />}
         </main>
       </div>
       {drawer && <Drawer close={closeDrawer} drawer={drawer} mode={mode} />}

@@ -1,4 +1,6 @@
 import { decisionRecord, reviewPilot } from "./decision";
+import { RoadmapLink } from "./okrs";
+import Agents, { AgentLink } from "./agents";
 import { Receipts } from "./evidence";
 import { Icon } from "./icons";
 
@@ -175,7 +177,7 @@ function Run({ execution, openDrawer }) {
   )
 }
 
-function Build({ execution, promotion, openDrawer, go }) {
+function Build({ data, execution, promotion, openDrawer, go }) {
   return (
     <>
       <header className="op-header">
@@ -206,7 +208,10 @@ function Build({ execution, promotion, openDrawer, go }) {
           </ol>
         </section>
         <section className="surface op-panel" aria-labelledby="contribution-credits">
-          <h3 id="contribution-credits">Contribution Credits</h3>
+          <div className="op-panel-heading">
+            <h3 id="contribution-credits">Contribution Credits</h3>
+            <AgentLink data={data} go={go}/>
+          </div>
           <dl className="op-credits">
             {execution.credits.map(({ actor, contribution, gate }) => (
               <div key={actor}>
@@ -276,17 +281,22 @@ function Journey({ journey, openDrawer, go }) {
   )
 }
 
-export function Execution({ data, tab = "run", mode, promoted, openDrawer, go }) {
-  const { execution, strategy } = data
-  const promotion = mode === "illustrative_scenario" && promoted ? strategy.promotion : null
-
-  if (tab === "build") {
-    return <Build execution={execution} promotion={promotion} openDrawer={openDrawer} go={go} />
-  }
-  if (tab === "journey") {
-    return <Journey journey={execution.journey} openDrawer={openDrawer} go={go} />
-  }
-  return <Run execution={execution} openDrawer={openDrawer} />
+export function Execution(props) {
+  const { data, tab = "run", mode, promoted, openDrawer, go, origin, target, plan } = props;
+  const { execution, strategy } = data;
+  const promotion = mode === "illustrative_scenario" && promoted ? strategy.promotion : null;
+  if (tab === "agents") return <Agents {...props}/>;
+  const itemId = origin || (tab === "build"
+    ? target === "linked-build" && promotion ? promotion.roadmapItem.id : "roadmap-delivery-evals"
+    : "roadmap-customer-progress");
+  return (
+    <>
+      <RoadmapLink plan={plan} go={go} itemId={itemId}/>
+      {tab === "build" ? <Build data={data} execution={execution} promotion={promotion} openDrawer={openDrawer} go={go}/>
+        : tab === "journey" ? <Journey journey={execution.journey} openDrawer={openDrawer} go={go}/>
+        : <Run execution={execution} openDrawer={openDrawer}/>}
+    </>
+  );
 }
 
 function PacketButton({ packet, openDrawer, go }) {

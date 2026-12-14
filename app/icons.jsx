@@ -1,4 +1,5 @@
 const paths = {
+  target: "M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 6-6m-1 1V4l3-3v3h3l-3 3Z",
   overview: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   strategy: "M12 21a9 9 0 1 1 9-9 9 9 0 0 1-9 9ZM8 16l2.5-5.5L16 8l-2.5 5.5Z",
   execution: "m12 2-9 12h8l-1 8 11-13h-9z",

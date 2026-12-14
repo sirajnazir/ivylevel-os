@@ -38,7 +38,7 @@ export function Receipts() {
   );
 }
 
-export function Sources({ data, go }) {
+export function Sources({ data, go, gatewayEnabled }) {
   return (
     <div className="receipts">
       <span className="eyebrow">{data.recordedOn ? "Recorded snapshot · " + data.recordedOn : "Illustrative scenario · Dec 2, 2026"}</span>
@@ -50,10 +50,11 @@ export function Sources({ data, go }) {
       <p>Review the original build and its dated GitHub records separately from the example.</p>
       <button className="button secondary" onClick={() => go("execution", "build", "project-evidence")}>Open build evidence <Icon name="arrow" size={16}/></button>
       <h3>Live sources</h3>
-      <p className="muted">PLACEHOLDER · No live feeds connected</p>
+      {!data.recordedOn && <button className="roadmap-link" onClick={() => go("execution", "agents", "agent-roster")}>View agents <Icon name="arrow" size={16}/></button>}
+      <p className="muted">{gatewayEnabled ? "The agent view checks the operator gateway. Other live feeds are disconnected." : "PLACEHOLDER · No live feeds connected"}</p>
       <dl className="detail-list">
         {["Linear queue", "Agent activity", "Experiment results", "Customer outcomes", "Spend and revenue"].map(name =>
-          <div key={name}><dt>{name}</dt><dd>Unknown</dd></div>)}
+          <div key={name}><dt>{name}</dt><dd>{name === "Agent activity" && gatewayEnabled ? "See agent view" : "Unknown"}</dd></div>)}
       </dl>
     </div>
   );

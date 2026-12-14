@@ -10,7 +10,7 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test:e2e": "node sweep.js"
+    "test:e2e": "node --test tests/agent-runtime.test.js && node sweep.js"
   },
   "dependencies": {
     "next": "^16.5.0",
