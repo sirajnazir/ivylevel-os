@@ -1,3 +1,4 @@
+import { checkStartupServed } from "./tests/startup-browser.mjs";
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -18,7 +19,7 @@ const snapshot = 'Recorded snapshot';
 const workspaces = [
   ['Overview', []],
   ['Strategy', ['Company roadmap', 'Ideas & experiments', 'Priorities & capacity']],
-  ['Execution', ['Run', 'Build', 'Journey map']],
+  ['Execution', ['Run', 'Build', 'Contributors', 'Journey map']],
   [/^Decisions(?: & Learning)?$/, ['For judgment', 'Decisions and why', 'Design choices', 'What changed']],
 ];
 const controls = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=radio], [role=switch]';
@@ -111,6 +112,7 @@ async function checkAboveFold(browser, url) {
     assert.equal(await page.evaluate(() => window.scrollY), 0);
     const trail = await page.locator('[data-lifecycle-trail]').boundingBox();
     const attentionBox = await attention.boundingBox();
+    console.log('Overview layout in CSS pixels', { attentionBottom: attentionBox.y + attentionBox.height, trailTop: trail.y });
     assert.ok(attentionBox.y + attentionBox.height <= 704, 'Executive overview stays within 10% of the 640px budget');
     assert.ok(trail && trail.y >= 800, 'The lifecycle trail begins below the initial viewport');
   });
@@ -222,7 +224,197 @@ async function checkDrawers(browser, url) {
   });
 }
 
+async function checkDecisionPaths(browser, url) {
+  for (const viewport of [viewportSizes[1], viewportSizes[3]]) {
+    await withPage(browser, url, viewport, async (page) => {
+      const main = page.getByRole('main');
+      const dialog = page.getByRole('dialog');
+      const original = await main.innerText();
+      for (const [action, outcome] of [['Revise test', 'Revision requested'], ['Stop test', 'Stopped']]) {
+        await button(page, 'Review decision').click();
+        await expect(dialog).toContainText('4 of 5');
+        await dialog.locator('summary').click();
+        await expect(dialog).toContainText('SIM-POLISH-01');
+        await button(dialog, action).click();
+        await expect(page.locator('#SIM-DEC-01')).toBeFocused();
+        await button(page, 'Overview').click();
+        await expect(main.locator('.founder-call')).toContainText(outcome);
+        await button(page, 'Founder journey').click();
+        await expect(dialog).toContainText(outcome === 'Stopped' ? '2 of 8 · Explore ideas' : '4 of 8 · Test it');
+        await button(dialog, 'Back').click();
+        await button(page, snapshot).click();
+        await expect(main).not.toContainText('SIM-');
+        await expect(button(page, 'Review decision')).toHaveCount(0);
+        await button(page, scenario).click();
+        await button(page, 'Strategy').click();
+        await button(page, 'Priorities & capacity').click();
+        await expect(main.locator(scenarioLane)).not.toContainText('SIM-WORK-01');
+        await button(page, 'Reset scenario').click();
+        assert.equal(await main.innerText(), original);
+      }
+      await button(page, '1 receipt unresolved').click();
+      await expect(dialog).toContainText('Unsupported claim');
+      await expect(dialog).toContainText('Human coach correction');
+      await page.keyboard.press('Escape');
+      await button(page, 'Data sources').click();
+      await expect(dialog).toContainText('No live feeds connected');
+      await button(dialog, 'Open build evidence').click();
+      await expect(page.locator('#project-evidence')).toBeFocused();
+      await button(page, 'See build evidence').click();
+      await expect(dialog).toContainText('f5f3774b');
+      await expect(dialog).toContainText('Independent live check');
+      await expect(dialog).toContainText('Founder acceptance');
+      await page.keyboard.press('Escape');
+      await button(page, 'Overview').click();
+      await button(page, 'Review decision').click();
+      await button(dialog, 'Promote experiment').click();
+      await expect(page.locator('#scenario-work')).toBeFocused();
+      await button(page, 'Follow the pilot').click();
+      await expect(page.locator('#linked-build')).toBeFocused();
+      await expect(main).toContainText('No pilot has been built or released');
+      await button(page, 'Overview').click();
+      const trail = main.locator('[data-lifecycle-trail]');
+      for (const id of ['SIM-EXP-01', 'SIM-DEC-01', 'SIM-POLISH-01', 'SIM-WORK-01']) {
+        await expect(trail).toContainText(id);
+      }
+      await trail.getByRole('button', { name: /Inspect test results/ }).click();
+      await expect(page.locator('#SIM-EXP-01')).toBeFocused();
+    });
+  }
+}
+
+async function checkPlanAndAgents(browser, url) {
+  for (const viewport of [viewportSizes[1], viewportSizes[3]]) {
+    await withPage(browser, url, viewport, async (page) => {
+      const main = page.getByRole('main');
+      const dialog = page.getByRole('dialog');
+      const requests = [];
+      page.on('request', request => {
+        if (request.url().includes('/api/plane-1/agents')) requests.push(request.method());
+      });
+      const layout = async () => {
+        const violations = await main.evaluate((root) => {
+          const small = [...root.querySelectorAll('button')].filter(el => {
+            const { width, height } = el.getBoundingClientRect();
+            return width > 0 && height > 0 && (width < 44 || height < 44 || parseFloat(getComputedStyle(el).fontSize) < 14);
+          });
+          return { overflow: root.scrollWidth > root.clientWidth, small: small.map(el => el.textContent) };
+        });
+        assert.deepEqual(violations, { overflow: false, small: [] });
+      };
+      console.log('Checking mission, roadmap and agents at', viewport.width);
+      await button(page, 'Founder journey').click();
+      await expect(dialog.locator('li button')).toHaveCount(8);
+      await expect(dialog).toContainText('5 of 8 · Decide');
+      await button(dialog, 'Explore ideas').click();
+      await button(dialog, 'Open the idea map').click();
+      await expect(page.locator('#idea-map')).toBeFocused();
+      await layout();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await page.locator('.team-summary').getByRole('button', { name: /Grok/ }).click();
+      await expect(page.locator('#agent-grok')).toBeFocused();
+      await expect(page.locator('#agent-grok')).toHaveAttribute('aria-expanded', 'true');
+      await button(page, 'Overview').click();
+      await button(page, 'Results').click();
+      await expect(dialog.locator('dd')).toHaveText(Array(5).fill('Unknown'));
+      await button(dialog, 'Inspect the tests').click();
+      await expect(page.locator('#idea-map')).toBeFocused();
+      await expect(page.locator('.idea-map')).toContainText('17 of 25');
+      await layout();
+      await button(page, 'Prompt for milestone evidence').click();
+      await expect(page.locator('#SIM-EXP-01')).toBeFocused();
+      await button(page, 'Overview').click();
+      await button(page, 'Mission').click();
+      await expect(dialog).toContainText('college plans');
+      for (const name of ['Strategy & OKRs', 'Portfolio & roadmap', 'Product & engineering', 'AI & learning']) {
+        await button(dialog, 'Next · ' + name).click();
+        await expect(dialog.getByRole('heading', { name, exact: true })).toBeVisible();
+      }
+      await expect(dialog).toContainText('SIM-EVAL-02');
+      await button(dialog, 'Revisit strategy').click();
+      await expect(dialog).toContainText('17 of 25');
+      await button(dialog, 'Open this objective').click();
+      await expect(page.locator('#objective-1')).toBeFocused();
+      await button(page, 'Expand all').click();
+      await expect(main.locator('.work-row:visible')).toHaveCount(6);
+      await expect(main.locator('[data-result="2"]')).toContainText('18 of 20');
+      await expect(main.locator('[data-result="3"]')).toContainText('Unknown');
+      await layout();
+      await button(page, 'Collapse all').click();
+      await expect(main.locator('.work-row:visible')).toHaveCount(0);
+      await page.locator('#objective-1').click();
+      await page.locator('#roadmap-evidence-review').click();
+      await button(page, 'Inspect case evidence').click();
+      await expect(button(page, 'Inspect AI work')).toBeFocused();
+      await button(page, 'Roadmap · Student progress').click();
+      await expect(page.locator('#roadmap-evidence-review')).toBeFocused();
+      await expect(page.locator('#roadmap-evidence-review')).toHaveAttribute('aria-expanded','true');
+      await button(page, 'Overview').click();
+      await expect(page.locator('.team-summary')).toHaveCount(0);
+      await expect(page.getByRole('link',{name:'Startup OS'})).toHaveAttribute('href','/startup');
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await page.locator('.team-summary').getByRole('button', { name: /Gemini/ }).click();
+      await expect(page.locator('#agent-gemini')).toBeFocused();
+      await expect(page.locator('#agent-gemini')).toHaveAttribute('aria-expanded','true');
+      await button(page, 'Overview').click();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await button(page, 'Build roles · 6').click();
+      await expect(page.locator('#agent-roster')).toBeFocused();
+      await expect(main.locator('[data-agent]')).toHaveCount(6);
+      for (const row of await main.locator('[data-agent]').all()) {
+        await expect(row.locator('.live-state')).toContainText('Unknown');
+        await row.locator('.agent-toggle').click();
+        await expect(button(row, 'Run live')).toBeDisabled();
+        await layout();
+      }
+      await button(page, 'Run local check').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(1);
+      await button(page, 'Run all local checks').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(6);
+      await expect(page.locator('[data-agent="gemini"] .agent-receipt')).toContainText('Completed draft, Review receipt');
+      await layout();
+      await button(page, snapshot).click();
+      await button(page, 'Execution').click();
+      await button(page, 'Contributors').click();
+      await expect(main).toContainText('Recorded roles');
+      await expect(main).not.toContainText('SIM-');
+      await expect(button(page, 'Run all local checks')).toHaveCount(0);
+      await button(page, scenario).click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(6);
+      await button(page, 'Overview').click();
+      await button(page, 'Review decision').click();
+      await button(dialog, 'Promote experiment').click();
+      await button(page, 'Open on roadmap').click();
+      await expect(page.locator('#roadmap-evidence-pilot')).toBeFocused();
+      await expect(page.locator('#objective-1-work .work-row')).toHaveCount(3);
+      await expect(page.locator('[data-result="1"]')).toContainText('17 of 25');
+      await layout();
+      await button(page, 'Overview').click();
+      await button(page, 'Founder journey').click();
+      await expect(dialog).toContainText('6 of 8 · Build it');
+      await button(dialog, 'Back').click();
+      await button(page, 'Execution').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(0);
+      await button(page, 'Run all local checks').click();
+      await expect(page.locator('[data-agent="claude-code"] .agent-receipt')).toContainText('replaces dashboard polish');
+      await button(page, 'Reset scenario').click();
+      await button(page, 'Execution').click();
+      await button(page, 'Build').click();
+      await button(page, 'Build roles · 6').click();
+      await expect(page.locator('.agent-receipt')).toHaveCount(0);
+      assert.deepEqual(requests, [], 'Public mode must never contact a runner');
+    });
+  }
+  console.log('PASS eight stages, idea map, contributor separation, hierarchy, return path, six agent checks, disconnected status and reset at 1280 and 320');
+}
+
 async function checkIsolation(browser, url) {
+  await checkPlanAndAgents(browser, url);
+  await checkStartupServed(browser, url);
+  await checkDecisionPaths(browser, url);
   await withPage(browser, url, viewportSizes[1], async (page) => {
     const main = page.getByRole('main');
     const seeds = page.locator(seedRows);

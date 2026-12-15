@@ -1,11 +1,17 @@
+import { decisionRecord, reviewPilot } from "./decision";
+import { RoadmapLink } from "./okrs";
+import Agents, { AgentLink, AgentSummary } from "./agents";
+import { Receipts } from "./evidence";
+import { Icon } from "./icons";
+
 const statusStyles = {
   PASS: "status pass",
   HOLD: "status hold",
   BLOCK: "status block",
 }
 
-function Status({ value }) {
-  return <span className={statusStyles[value] ?? "tag"}>{value}</span>
+export function Status({ value }) {
+  return <span className={statusStyles[value] ?? "tag"}>{statusStyles[value] && <Icon name={value.toLowerCase()} size={14}/>}{value}</span>
 }
 
 function DetailFields({ fields }) {
@@ -21,9 +27,10 @@ function DetailFields({ fields }) {
   )
 }
 
-function StageButton({ stage, index, openDrawer }) {
+function StageButton({ stage, index, openDrawer, id }) {
   return (
     <button
+      id={id}
       className="op-stage"
       data-drawer-trigger
       onClick={() => openDrawer({
@@ -43,7 +50,7 @@ function StageButton({ stage, index, openDrawer }) {
   )
 }
 
-function AIWork({ work }) {
+export function AIWork({ work }) {
   return (
     <div className="op-ai-work">
       <p className="op-detail-meta"><span>{work.id} · {work.caseId}</span><Status value={work.status} /></p>
@@ -79,6 +86,23 @@ function AIWork({ work }) {
   )
 }
 
+export function inspectContract(openDrawer, contract, go) {
+  openDrawer({
+    title: contract.name + " contract",
+    content: (
+      <>
+        <p className="op-detail-meta"><span>{contract.id}</span><Status value={contract.status} /></p>
+        <DetailFields fields={[
+          ["Counting rule", contract.rule],
+          ["Key evidence", contract.evidence],
+          ["Disposition", contract.disposition],
+        ]} />
+        {go && <button className="button secondary" onClick={() => go("execution", "run", "inspect-ai-work")}>See the AI review <Icon name="arrow" size={16}/></button>}
+      </>
+    ),
+  })
+}
+
 function Run({ execution, openDrawer }) {
   const { caseId, title, summary, stages, contracts, aiWork } = execution
 
@@ -111,7 +135,7 @@ function Run({ execution, openDrawer }) {
               <li key={stage.id}><StageButton stage={stage} index={index} openDrawer={openDrawer} /></li>
             ))}
           </ol>
-          <h4 className="op-fork-title">Dual authority fork</h4>
+          <h4 className="op-fork-title">Where human review starts</h4>
           <div className="op-fork">
             {["Within Accepted Scope", "Reserved Human Judgment"].map((authority, index) => {
               const stage = stages[index + 5]
@@ -139,19 +163,7 @@ function Run({ execution, openDrawer }) {
                 <button
                   className="op-contract"
                   data-drawer-trigger
-                  onClick={() => openDrawer({
-                    title: `${contract.name} contract`,
-                    content: (
-                      <>
-                        <p className="op-detail-meta"><span>{contract.id}</span><Status value={contract.status} /></p>
-                        <DetailFields fields={[
-                          ["Counting rule", contract.rule],
-                          ["Key evidence", contract.evidence],
-                          ["Disposition", contract.disposition],
-                        ]} />
-                      </>
-                    ),
-                  })}
+                  onClick={() => inspectContract(openDrawer, contract)}
                 >
                   <span><strong>{contract.name}</strong><span className="op-subtext">{contract.summary}</span></span>
                   <Status value={contract.status} />
@@ -165,7 +177,7 @@ function Run({ execution, openDrawer }) {
   )
 }
 
-function Build({ execution, promotion, openDrawer, go }) {
+function Build({ data, execution, promotion, openDrawer, go }) {
   return (
     <>
       <header className="op-header">
@@ -176,17 +188,30 @@ function Build({ execution, promotion, openDrawer, go }) {
         </div>
       </header>
 
+      <aside className="surface build-record">
+        <div>
+          <h3>Original build · IVY-5</h3>
+          <p>Separate GitHub record · Captured Dec 13, 2026</p>
+        </div>
+        <button id="project-evidence" className="button secondary" data-drawer-trigger
+          onClick={() => openDrawer({title: "Build evidence", source: "GitHub · v0.1.0", content: <Receipts/>})}>
+          See build evidence <Icon name="arrow" size={17}/>
+        </button>
+      </aside>
       <div className="op-run-grid">
         <section className="surface op-panel" aria-labelledby="delivery-gates">
           <h3 id="delivery-gates">Build gates</h3>
           <ol className="op-stage-list">
             {execution.pipeline.map((stage, index) => (
-              <li key={stage.id}><StageButton stage={stage} index={index} openDrawer={openDrawer} /></li>
+              <li key={stage.id}><StageButton id={"pipeline-" + index} stage={stage} index={index} openDrawer={openDrawer} /></li>
             ))}
           </ol>
         </section>
         <section className="surface op-panel" aria-labelledby="contribution-credits">
-          <h3 id="contribution-credits">Contribution Credits</h3>
+          <div className="op-panel-heading">
+            <h3 id="contribution-credits" tabIndex={-1}>Contribution Credits</h3>
+            <AgentLink data={data} go={go}/>
+          </div>
           <dl className="op-credits">
             {execution.credits.map(({ actor, contribution, gate }) => (
               <div key={actor}>
@@ -199,11 +224,12 @@ function Build({ execution, promotion, openDrawer, go }) {
       </div>
 
       {promotion && (
-        <section className="surface op-panel op-extension">
+        <section id="linked-build" tabIndex={-1} className="surface op-panel op-extension">
           <div>
             <p className="eyebrow">Scenario extension</p>
             <h3>{promotion.title}</h3>
             <p>{promotion.incrementId} · Linked to {promotion.decisionId}</p>
+            <p>Next step · Draft a spec and checks. No pilot has been built or released.</p>
           </div>
           <button className="button secondary" onClick={() => go("strategy", "priorities", "scenario-work")}>
             View linked increment
@@ -255,17 +281,23 @@ function Journey({ journey, openDrawer, go }) {
   )
 }
 
-export function Execution({ data, tab = "run", mode, promoted, openDrawer, go }) {
-  const { execution, strategy } = data
-  const promotion = mode === "illustrative_scenario" && promoted ? strategy.promotion : null
-
-  if (tab === "build") {
-    return <Build execution={execution} promotion={promotion} openDrawer={openDrawer} go={go} />
-  }
-  if (tab === "journey") {
-    return <Journey journey={execution.journey} openDrawer={openDrawer} go={go} />
-  }
-  return <Run execution={execution} openDrawer={openDrawer} />
+export function Execution(props) {
+  const { data, tab = "run", mode, promoted, openDrawer, go, origin, target, plan } = props;
+  const { execution, strategy } = data;
+  const promotion = mode === "illustrative_scenario" && promoted ? strategy.promotion : null;
+  if (tab === "agents") return <Agents {...props}/>;
+  const itemId = origin || (tab === "build"
+    ? target === "linked-build" && promotion ? promotion.roadmapItem.id : "roadmap-delivery-evals"
+    : "roadmap-customer-progress");
+  return (
+    <>
+      <RoadmapLink plan={plan} go={go} itemId={itemId}/>
+      {tab === "build" ? <Build data={data} execution={execution} promotion={promotion} openDrawer={openDrawer} go={go}/>
+        : tab === "journey" ? <Journey journey={execution.journey} openDrawer={openDrawer} go={go}/>
+        : <Run execution={execution} openDrawer={openDrawer}/>}
+      {tab === "build" && <AgentSummary {...props}/>}
+    </>
+  );
 }
 
 function PacketButton({ packet, openDrawer, go }) {
@@ -291,6 +323,11 @@ function PacketButton({ packet, openDrawer, go }) {
             {packet.inspect && (
               <button className="button secondary" onClick={() => go("execution", "run", "inspect-ai-work")}>
                 Review AI evidence
+              </button>
+            )}
+            {packet.experimentId && (
+              <button className="button secondary" onClick={() => go("strategy", "experiments", packet.experimentId)}>
+                Inspect the experiment
               </button>
             )}
             {packet.incrementId && (
@@ -330,23 +367,20 @@ function DecisionQueue({ id, title, packets, openDrawer, go }) {
   )
 }
 
-function PromotionDecision({ promotion, openDrawer, go }) {
-  const packet = {
-    id: promotion.decisionId,
-    title: promotion.title,
-    recommendation: promotion.recommendation,
-    owner: promotion.owner,
-    evidence: promotion.evidence,
-    tradeoff: promotion.alternative,
-    displacedWork: `${promotion.displacedId} · ${promotion.displacedTitle}`,
-    nextExecutor: promotion.nextExecutor,
-    incrementId: promotion.incrementId,
-  }
-
+function PromotionDecision({ promotion, verdict, openDrawer, go, reference }) {
+  const packet = decisionRecord(promotion, verdict)
   return (
-    <section id="promotion-decision" tabIndex={-1} className="surface op-panel op-promotion">
-      <h3>Recorded scenario decision</h3>
-      <DecisionCard packet={packet} openDrawer={openDrawer} go={go} />
+    <section className="surface op-panel op-promotion">
+      {reference ? (
+        <button id={packet.id} className="button quiet" onClick={() => go("decisions", "history", packet.id)}>
+          {packet.title} · See recorded choice <Icon name="arrow" size={16}/>
+        </button>
+      ) : (
+        <>
+          <h3>Recorded scenario decision</h3>
+          <DecisionCard packet={packet} openDrawer={openDrawer} go={go} />
+        </>
+      )}
     </section>
   )
 }
@@ -377,7 +411,7 @@ function DesignChoices({ choices, openDrawer }) {
 
 function Changes({ changes, go }) {
   return (
-    <ul className="op-card-grid">
+    <ul id="learning-records" tabIndex={-1} className="op-card-grid">
       {changes.map(({ id, title, summary, question, target }) => (
         <li key={id} className="surface op-panel op-record">
           <h3>{title}</h3>
@@ -393,26 +427,33 @@ function Changes({ changes, go }) {
 }
 
 const decisionHeadings = {
-  judgment: "For judgment",
+  judgment: "Decision inbox",
   history: "Decisions and why",
   design: "Design choices",
   changes: "What changed",
 }
 
-export function Decisions({ data, tab = "judgment", mode, promoted, openDrawer, go }) {
+export function Decisions(props) {
+  const { data, tab = "judgment", mode, verdict, openDrawer, go } = props
   const { decisions, strategy } = data
-  const promotion = mode === "illustrative_scenario" && promoted ? strategy.promotion : null
+  const promotion = mode === "illustrative_scenario" && verdict ? strategy.promotion : null
   const showsPromotion = promotion && (tab === "judgment" || tab === "history")
 
   return (
     <>
       <header className="op-header">
         <div>
-          <p className="eyebrow">Decisions &amp; learning</p>
+          <p className="eyebrow">{data.recordedOn ? "Recorded example" : "Illustrative scenario"}</p>
           <h2>{decisionHeadings[tab] ?? decisionHeadings.judgment}</h2>
         </div>
       </header>
-      {showsPromotion && <PromotionDecision promotion={promotion} openDrawer={openDrawer} go={go} />}
+      {tab === "judgment" && mode === "illustrative_scenario" && !verdict && (
+        <section className="surface build-record">
+          <div><h3>Founder decision</h3><p>{strategy.promotion.recommendation}</p></div>
+          <button id="founder-pilot" className="button primary" data-drawer-trigger onClick={() => reviewPilot(props)}>Review decision <Icon name="arrow" size={16}/></button>
+        </section>
+      )}
+      {showsPromotion && <PromotionDecision verdict={verdict} reference={tab === "judgment"} promotion={promotion} openDrawer={openDrawer} go={go} />}
       {tab === "judgment" && (
         <div className="op-queue-grid">
           <DecisionQueue id="decision-ready" title="Ready for judgment" packets={decisions.ready} openDrawer={openDrawer} go={go} />
