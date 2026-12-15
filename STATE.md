@@ -1,6 +1,6 @@
 # Ivylevel OS · IVY-5 execution dashboard
 
-**Updated 2026-12-13 18:34 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
+**Updated 2026-12-14 23:23 PST · Builder snapshot** · [Linear IVY-5](https://linear.app/ivylevel/issue/IVY-5) · [OpenSpec](openspec/changes/ivy-1-os-mvp/spec.md) · [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3)
 
 ## Mission
 Help one founder run a business from strategy to outcome with a team of agents. Within 60 seconds the founder should see the current phase, the work produced and the one decision that needs them.
@@ -18,6 +18,11 @@ The founder’s Startup OS v0.1 revision consolidates the business into Discover
 | 3. Simplify the workspace | [Founder app](app/startup/startup.jsx) · Today, Plan, Team and Decisions at `/startup`. Platform contributors moved under Execution in the separate company view at `/`. |
 | 4. Save work and isolate drafting | [Local state](app/startup/use-team.jsx) and [optional device model](app/startup/device.js) · Reload and resume passed in Chromium. The model interface passed with a stub. Live model generation remains unconfirmed. |
 | 5. Build and test | `npm run build` generated both routes. `npm run preview:offline` built two independent HTML files. `node --test tests/*.test.js` passed 11/11. [Browser checks](tests/startup-browser.mjs) passed at 1280, 390 and 320 px for a private brief, pause and reload, founder gates and the full offline practice loop with a prototype download. |
+
+## As-built specification
+- **Builder review complete · 4/4 documentation checks = 100%.** Matched the HTML to the build, replayed the embedded workflow, traced product behavior to source and inspected the rendered reference. No application code changed.
+- **Evidence** · The 887,249-byte HTML matched the local build byte for byte. The practice run produced 17 records before the learning step and 23 by the next test review. All 13 demand cases matched the separate reference calculator in a JavaScript harness. All 11 repository tests passed again. Checked all 19 PDF pages, section links and source references.
+- **Boundaries** · The specification covers [f872724](https://github.com/sirajnazir/ivylevel-os/commit/f87272446779197b499505d45f2b8f67e8434005) and its [browser results](https://github.com/sirajnazir/ivylevel-os/actions/runs/49199342745). The separate reference calculator still needs a visual browser check. Local browser launch was unavailable.
 
 ## Current work and next gates
 - **In review** · IVY-5 [PR #3](https://github.com/sirajnazir/ivylevel-os/pull/3). The [first browser pass](https://github.com/sirajnazir/ivylevel-os/actions/runs/49198201993) exposed a premature demand lookup before test approval. Corrected the lookup and extended coverage to research and repeat use. The rerun passed. No active code blocker remains for this local workflow.
